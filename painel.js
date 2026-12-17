@@ -614,11 +614,100 @@
     renderProjectsList();
   });
 
-  // TAB 3: Exportar / Restaurar
+  // TAB 3: Exportar / Publicar no GitHub / Restaurar
+  const GH_TOKEN_KEY = "vn_github_pat_local";
+  const GH_REPO = "yomiorivn/yomiorivn.github.io";
+  const ghTokenInput = document.getElementById("ghTokenInput");
+  const publishGithubBtn = document.getElementById("publishGithubBtn");
+  const githubPublishMsg = document.getElementById("githubPublishMsg");
   const exportDataJsBtn = document.getElementById("exportDataJsBtn");
   const exportJsonBtn = document.getElementById("exportJsonBtn");
   const resetDefaultsBtn = document.getElementById("resetDefaultsBtn");
   const devNoticeMsg = document.getElementById("devNoticeMsg");
+
+  if (ghTokenInput) {
+    ghTokenInput.value = localStorage.getItem(GH_TOKEN_KEY) || "";
+  }
+
+  function buildDataJsContent() {
+    return `// Gerado pelo Painel Dev\nconst DEFAULT_SITE_CONFIG = ${JSON.stringify(
+      cmsData.config,
+      null,
+      2
+    )};\n\nconst DEFAULT_BANNER = DEFAULT_SITE_CONFIG.defaultBanner;\n\nconst COMPLETED_PROJECTS = ${JSON.stringify(
+      cmsData.completed,
+      null,
+      2
+    )};\n\nconst ONGOING_PROJECTS = ${JSON.stringify(cmsData.ongoing, null, 2)};\n`;
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+
+  if (publishGithubBtn) {
+    publishGithubBtn.addEventListener("click", async () => {
+      const token = (ghTokenInput.value || "").trim();
+      githubPublishMsg.classList.remove("hidden");
+      if (!token) {
+        githubPublishMsg.style.color = "#e11d48";
+        githubPublishMsg.textContent = "Cole seu Personal Access Token do GitHub primeiro.";
+        return;
+      }
+
+      localStorage.setItem(GH_TOKEN_KEY, token);
+      publishGithubBtn.disabled = true;
+      githubPublishMsg.style.color = "#64748b";
+      githubPublishMsg.textContent = "Enviando data.js para o GitHub...";
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/data.js`;
+        const getRes = await fetch(`${apiUrl}?ref=main`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json"
+          }
+        });
+        if (!getRes.ok) {
+          throw new Error(`Falha ao ler data.js (HTTP ${getRes.status}). Verifique o token/permissão.`);
+        }
+        const fileMeta = await getRes.json();
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Atualizar data.js pelo Painel Dev",
+            content: utf8ToBase64(buildDataJsContent()),
+            sha: fileMeta.sha,
+            branch: "main"
+          })
+        });
+
+        if (!putRes.ok) {
+          const errBody = await putRes.json().catch(() => ({}));
+          throw new Error(errBody.message || `HTTP ${putRes.status}`);
+        }
+
+        githubPublishMsg.style.color = "#059669";
+        githubPublishMsg.textContent = "✓ Publicado no GitHub! Aguarde ~30s para o site atualizar.";
+      } catch (err) {
+        githubPublishMsg.style.color = "#e11d48";
+        githubPublishMsg.textContent = `✗ Erro: ${err.message}`;
+      } finally {
+        publishGithubBtn.disabled = false;
+      }
+    });
+  }
 
   function downloadFile(filename, content, mime) {
     const blob = new Blob([content], { type: mime });
@@ -631,16 +720,7 @@
   }
 
   exportDataJsBtn.addEventListener("click", () => {
-    const content = `// Gerado pelo Painel Dev\nconst DEFAULT_SITE_CONFIG = ${JSON.stringify(
-      cmsData.config,
-      null,
-      2
-    )};\n\nconst DEFAULT_BANNER = DEFAULT_SITE_CONFIG.defaultBanner;\n\nconst COMPLETED_PROJECTS = ${JSON.stringify(
-      cmsData.completed,
-      null,
-      2
-    )};\n\nconst ONGOING_PROJECTS = ${JSON.stringify(cmsData.ongoing, null, 2)};\n`;
-    downloadFile("data.js", content, "application/javascript;charset=utf-8");
+    downloadFile("data.js", buildDataJsContent(), "application/javascript;charset=utf-8");
   });
 
   exportJsonBtn.addEventListener("click", () => {

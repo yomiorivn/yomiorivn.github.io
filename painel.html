@@ -289,10 +289,25 @@
         <div class="panel-dev-box">
           <p class="detail-description">
             As alterações feitas aqui são salvas automaticamente no <code>localStorage</code> do seu navegador para testes imediatos.
-            Quando quiser publicar no GitHub Pages, baixe o arquivo <strong>data.js</strong> atualizado e substitua na pasta do projeto.
+            Para publicar para todos os visitantes em <strong>yomiorivn.github.io</strong>, conecte seu token do GitHub abaixo (salvo apenas no seu navegador) ou baixe o <code>data.js</code>.
           </p>
+
+          <div class="panel-subblock">
+            <div class="panel-subblock-header">
+              <strong>Publicar direto no GitHub (yomiorivn/yomiorivn.github.io)</strong>
+            </div>
+            <label class="panel-label">
+              GitHub Personal Access Token (salvo apenas localmente no seu navegador)
+              <input type="password" id="ghTokenInput" class="comment-input" placeholder="ghp_... ou github_pat_..." />
+            </label>
+            <div class="panel-actions-row">
+              <button type="button" id="publishGithubBtn" class="download-btn">Publicar direto no GitHub</button>
+              <span id="githubPublishMsg" class="panel-saved-msg hidden"></span>
+            </div>
+          </div>
+
           <div class="panel-actions-row">
-            <button type="button" id="exportDataJsBtn" class="download-btn">Baixar data.js atualizado</button>
+            <button type="button" id="exportDataJsBtn" class="download-btn secondary">Baixar data.js atualizado</button>
             <button type="button" id="exportJsonBtn" class="download-btn secondary">Baixar backup JSON</button>
             <button type="button" id="resetDefaultsBtn" class="comment-cancel-btn">Restaurar padrão original</button>
           </div>
@@ -308,8 +323,8 @@
     </div>
   </footer>
 
-  <script src="data.js?v=4"></script>
-  <script src="site-store.js?v=4"></script>
-  <script src="painel.js?v=4"></script>
+  <script src="data.js?v=5"></script>
+  <script src="site-store.js?v=5"></script>
+  <script src="painel.js?v=5"></script>
 </body>
 </html>
