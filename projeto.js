@@ -115,6 +115,20 @@ if (!project) {
     meta.appendChild(progPill);
   }
 
+  if (project.developer) {
+    const devPill = document.createElement("span");
+    devPill.className = "detail-pill";
+    devPill.textContent = `Desenvolvedora: ${project.developer}`;
+    meta.appendChild(devPill);
+  }
+
+  if (project.duration) {
+    const durPill = document.createElement("span");
+    durPill.className = "detail-pill";
+    durPill.textContent = `Duração: ${project.duration}`;
+    meta.appendChild(durPill);
+  }
+
   const date = document.createElement("p");
   date.className = "project-date";
   date.textContent = project.releaseDate.startsWith("Previsão:")
@@ -124,6 +138,24 @@ if (!project) {
   info.appendChild(title);
   info.appendChild(meta);
   info.appendChild(date);
+
+  if (project.originalRelease) {
+    const origDate = document.createElement("p");
+    origDate.className = "project-date";
+    origDate.textContent = `Lançamento original: ${project.originalRelease}`;
+    info.appendChild(origDate);
+  }
+
+  if (project.vndbUrl) {
+    const vndbLink = document.createElement("a");
+    vndbLink.className = "back-link";
+    vndbLink.style.marginBottom = "0";
+    vndbLink.href = project.vndbUrl;
+    vndbLink.target = "_blank";
+    vndbLink.rel = "noopener noreferrer";
+    vndbLink.textContent = "Ver página no VNDB ↗";
+    info.appendChild(vndbLink);
+  }
   coverCard.appendChild(img);
   coverCard.appendChild(info);
   layout.appendChild(coverCard);

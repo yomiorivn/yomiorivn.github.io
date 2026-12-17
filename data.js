@@ -23,33 +23,89 @@ const ONGOING_PROJECTS = [
     title: "Kana ~Okaeri~",
     slug: "kana-okaeri",
     releaseDate: "Previsão: Em breve",
+    originalRelease: "25/06/1999 (Kana ~Imouto~)",
+    developer: "D.O. / Takayashiki Kaihatsu",
+    duration: "~11 horas",
+    vndbUrl: "https://vndb.org/v2",
     progress: "Textos 100% | Gráficos 0% | Revisão 10%",
     progressApi: "https://raw.githubusercontent.com/yomiorivn/KanaOkaeri/main/api/progresso.json",
     stages: { textos: 100, graficos: 0, revisao: 10 },
     cover: "https://t.vndb.org/cv/03/88403.jpg",
+    banner: "https://t.vndb.org/sf/85/187885.jpg",
     synopsis:
-      "Takamichi e sua irmã mais nova, Kana, enfrentam juntos os desafios da vida e uma doença que ameaça separá-los, em uma história emocionante sobre família, memórias e esperança.",
+      "Kana sofre de uma doença grave e passou a maior parte da vida entrando e saindo do hospital. Takamichi Toudou, seu irmão mais velho, faria qualquer coisa para vê-la melhorar. Quando recebe a terrível notícia de que Kana tem no máximo mais seis meses de vida, sua frustração e impotência vêm à tona. Mesmo diante da atenção ciumenta de Yumi, ele passa a enxergar seus sentimentos por Kana de outra forma — especialmente depois de descobrir o segredo de sua família. Ele buscará uma maneira de salvar Kana ou aceitará seu destino, aproveitando o último tempo que ainda têm juntos?",
     characters: [
       {
-        name: "Kana Todo",
+        name: "Toudou Kana",
         role: "Heroína",
         image: "https://t.vndb.org/ch/20/39120.jpg",
+        traits: [
+          "Idade: 18 anos",
+          "Condição: Insuficiência renal"
+        ],
         description:
-          "Irmã mais nova de Takamichi, alegre e sensível, que passa longos períodos no hospital."
+          "A irmã mais nova de Takamichi. Por conta de uma insuficiência renal, passa a maior parte do tempo internada no hospital. Não tem muitos amigos e é bastante apegada ao irmão."
       },
       {
-        name: "Takamichi Todo",
+        name: "Toudou Takamichi",
         role: "Protagonista",
         image: "https://t.vndb.org/ch/07/38907.jpg",
+        traits: [
+          "Papel: Irmão mais velho de Kana"
+        ],
         description:
-          "Irmão mais velho dedicado que tenta equilibrar os estudos e os cuidados com Kana."
+          "Um jovem comum que se importa profundamente com a irmã mais nova. Na infância sentia ciúmes da atenção que os pais davam a Kana, mas após um incidente passou a apoiá-la mais do que qualquer irmão comum, estando sempre ao lado dela quando precisa."
       },
       {
-        name: "Yumi Kashima",
-        role: "Enfermeira",
+        name: "Kashima Yumi",
+        role: "Colega de classe",
         image: "https://t.vndb.org/ch/08/38908.jpg",
+        traits: [
+          "Relação: Mesma escola de Takamichi"
+        ],
         description:
-          "Enfermeira gentil e atenciosa que acompanha de perto o tratamento de Kana."
+          "Uma garota que estuda na mesma escola que Takamichi. Ele gostava dela até um incidente ocorrido na quinta série, depois do qual passou a detestá-la; ainda assim, Yumi nunca deixou de ir atrás dele."
+      },
+      {
+        name: "Kondou Miki",
+        role: "Enfermeira",
+        image: "https://t.vndb.org/ch/11/38911.jpg",
+        traits: [
+          "Profissão: Enfermeira do hospital"
+        ],
+        description:
+          "A enfermeira que cuida de Kana desde que ela era pequena. Hoje já experiente, continua acompanhando o tratamento de perto e trata Kana e Takamichi como se fossem seus próprios irmãos mais novos."
+      },
+      {
+        name: "Itou Yuuta",
+        role: "Colega de Kana",
+        image: "https://t.vndb.org/ch/10/38910.jpg",
+        traits: [
+          "Relação: Colega de escola de Kana"
+        ],
+        description:
+          "Um dos colegas de classe de Kana. No início implicava com ela por faltar muito às aulas e por sua timidez, mas acabou se arrependendo, desenvolveu interesse por ela e hoje faz o possível para protegê-la na escola."
+      },
+      {
+        name: "Kirihara Sumako",
+        role: "Tia de Takamichi",
+        image: "https://t.vndb.org/ch/27/39127.jpg",
+        traits: [
+          "Condição: Paciente em cuidados paliativos"
+        ],
+        description:
+          "Tia de Takamichi. Acometida por um câncer terminal que lhe tirou o orgulho e a antiga posição, hoje vive tranquilamente em uma casa de repouso."
+      },
+      {
+        name: "Kirihara Kana",
+        role: "Prima de Takamichi",
+        image: "https://t.vndb.org/ch/30/39130.jpg",
+        traits: [
+          "Parentesco: Filha de Sumako",
+          "Personalidade: Alegre, energética e esportiva"
+        ],
+        description:
+          "Filha de Sumako. Tem o mesmo nome de Kana, mas uma personalidade oposta: é animada, persistente e adora esportes, embora também precise viver no hospital por conta de uma insuficiência hepática."
       }
     ],
     translationInfo: {
@@ -62,7 +118,10 @@ const ONGOING_PROJECTS = [
     screenshots: [
       "https://t.vndb.org/sf/85/187885.jpg",
       "https://t.vndb.org/sf/86/187886.jpg",
-      "https://t.vndb.org/sf/71/3471.jpg"
+      "https://t.vndb.org/sf/71/3471.jpg",
+      "https://t.vndb.org/sf/72/3472.jpg",
+      "https://t.vndb.org/sf/74/3474.jpg",
+      "https://t.vndb.org/sf/75/3475.jpg"
     ],
     downloads: []
   }
