@@ -47,10 +47,26 @@
       if (mergedConfig.heroTag === "Visual Novels em Português") {
         mergedConfig.heroTag = "YomioriVN — Visual Novels em Português";
       }
+
+      let completedList = Array.isArray(parsed.completed) ? parsed.completed : defaults.completed;
+      let ongoingList = Array.isArray(parsed.ongoing) ? parsed.ongoing : defaults.ongoing;
+
+      // Remove exemplos antigos do localStorage se data.js já foi limpo
+      if (
+        defaults.completed.length === 0 &&
+        completedList.length === 24 &&
+        completedList[0] &&
+        completedList[0].title === "STEINS;GATE"
+      ) {
+        completedList = [];
+        ongoingList = [];
+        saveCmsData({ config: mergedConfig, completed: [], ongoing: [] });
+      }
+
       return {
         config: mergedConfig,
-        completed: Array.isArray(parsed.completed) ? parsed.completed : defaults.completed,
-        ongoing: Array.isArray(parsed.ongoing) ? parsed.ongoing : defaults.ongoing
+        completed: completedList,
+        ongoing: ongoingList
       };
     } catch {
       return defaults;
