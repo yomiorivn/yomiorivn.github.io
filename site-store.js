@@ -19,8 +19,8 @@
               aboutText: "",
               footerText: "© 2026 YomioriVN — Todos os direitos reservados.",
               commentsLocked: false,
-              supabaseUrl: "",
-              supabaseAnonKey: ""
+              supabaseUrl: "https://edlvovizqomfcqufgvan.supabase.co",
+              supabaseAnonKey: "sb_publishable_tQ7rnU6TONrxAyvVIN6nKw_vF5UYQqr"
             }
       ),
       completed: clone(typeof COMPLETED_PROJECTS !== "undefined" ? COMPLETED_PROJECTS : []),

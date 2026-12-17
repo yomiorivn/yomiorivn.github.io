@@ -9,8 +9,8 @@ const DEFAULT_SITE_CONFIG = {
     "Espaço reservado para apresentar o projeto, a equipe de tradução, ferramentas utilizadas e formas de contato.",
   footerText: "© 2026 YomioriVN — Todos os direitos reservados.",
   commentsLocked: false,
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://edlvovizqomfcqufgvan.supabase.co",
+  supabaseAnonKey: "sb_publishable_tQ7rnU6TONrxAyvVIN6nKw_vF5UYQqr"
 };
 
 // Capa padrão compartilhada entre Home, Projetos em andamento, Sobre e projetos sem capa própria
