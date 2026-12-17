@@ -2,7 +2,7 @@ const COLUMNS = 4;
 const ROWS = 4;
 const ITEMS_PER_PAGE = COLUMNS * ROWS; // 16 projetos por página
 
-const cmsData = window.VNSiteStore
+let cmsData = window.VNSiteStore
   ? window.VNSiteStore.load()
   : {
       config: typeof DEFAULT_SITE_CONFIG !== "undefined" ? DEFAULT_SITE_CONFIG : {},
@@ -10,8 +10,8 @@ const cmsData = window.VNSiteStore
       ongoing: typeof ONGOING_PROJECTS !== "undefined" ? ONGOING_PROJECTS : []
     };
 
-const completedProjectsList = cmsData.completed;
-const ongoingProjectsList = cmsData.ongoing;
+let completedProjectsList = cmsData.completed;
+let ongoingProjectsList = cmsData.ongoing;
 
 let currentPage = 1;
 let searchQuery = "";
@@ -278,3 +278,14 @@ if (window.VNSiteStore) {
 switchPage(activePage);
 renderCompletedProjects(1);
 renderOngoingProjects();
+
+if (window.VNSiteStore && window.VNSiteStore.loadRemote) {
+  window.VNSiteStore.loadRemote().then((remoteData) => {
+    cmsData = remoteData;
+    completedProjectsList = remoteData.completed;
+    ongoingProjectsList = remoteData.ongoing;
+    window.VNSiteStore.applyGlobalConfig(remoteData.config);
+    renderCompletedProjects(currentPage);
+    renderOngoingProjects();
+  });
+}

@@ -1,5 +1,6 @@
 (function () {
   const DEV_SESSION_KEY = "vn_dev_logged_in";
+  const DEV_PASS_KEY = "vn_dev_admin_pass";
   const DEV_USER = "dev";
   const DEV_PASS = "admin123";
 
@@ -14,16 +15,41 @@
   let cmsData = window.VNSiteStore.load();
   let editingTarget = null; // { category: "completed"|"ongoing", index: number } ou null (novo)
 
-  function setLoggedIn(isLogged) {
+  function getAdminPass() {
+    return sessionStorage.getItem(DEV_PASS_KEY) || DEV_PASS;
+  }
+
+  async function persistAllChanges(statusEl) {
+    window.VNSiteStore.save(cmsData);
+    try {
+      await window.VNSiteStore.saveRemote(cmsData, getAdminPass());
+      if (statusEl) {
+        statusEl.style.color = "#059669";
+        statusEl.textContent = "✓ Salvo online no site (Supabase)!";
+        statusEl.classList.remove("hidden");
+        setTimeout(() => statusEl.classList.add("hidden"), 3000);
+      }
+    } catch (err) {
+      if (statusEl) {
+        statusEl.style.color = "#b45309";
+        statusEl.textContent = `Salvo localmente, mas falhou ao gravar online: ${err.message}`;
+        statusEl.classList.remove("hidden");
+      }
+    }
+  }
+
+  async function setLoggedIn(isLogged) {
     if (isLogged) {
       sessionStorage.setItem(DEV_SESSION_KEY, "1");
       loginView.classList.add("hidden");
       dashboardView.classList.remove("hidden");
       logoutBtn.classList.remove("hidden");
+      cmsData = await window.VNSiteStore.loadRemote();
       populateConfigForm();
       renderProjectsList();
     } else {
       sessionStorage.removeItem(DEV_SESSION_KEY);
+      sessionStorage.removeItem(DEV_PASS_KEY);
       loginView.classList.remove("hidden");
       dashboardView.classList.add("hidden");
       logoutBtn.classList.add("hidden");
@@ -33,6 +59,7 @@
   loginForm.addEventListener("submit", (e) => {
     e.preventDefault();
     if (loginUser.value.trim() === DEV_USER && loginPass.value === DEV_PASS) {
+      sessionStorage.setItem(DEV_PASS_KEY, loginPass.value);
       loginError.classList.add("hidden");
       setLoggedIn(true);
     } else {
@@ -80,7 +107,7 @@
     cfgCommentsLocked.checked = Boolean(c.commentsLocked);
   }
 
-  configForm.addEventListener("submit", (e) => {
+  configForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     cmsData.config = {
       ...cmsData.config,
@@ -94,9 +121,7 @@
       supabaseAnonKey: cfgSupabaseKey.value.trim(),
       commentsLocked: cfgCommentsLocked.checked
     };
-    window.VNSiteStore.save(cmsData);
-    cfgSavedMsg.classList.remove("hidden");
-    setTimeout(() => cfgSavedMsg.classList.add("hidden"), 2500);
+    await persistAllChanges(cfgSavedMsg);
   });
 
   if (testSupabaseBtn) {
@@ -218,24 +243,24 @@
       moveBtn.type = "button";
       moveBtn.className = "comment-cancel-btn";
       moveBtn.textContent = category === "ongoing" ? "Concluir" : "Mover p/ Andamento";
-      moveBtn.addEventListener("click", () => {
+      moveBtn.addEventListener("click", async () => {
         const source = category === "ongoing" ? cmsData.ongoing : cmsData.completed;
         const dest = category === "ongoing" ? cmsData.completed : cmsData.ongoing;
         const [moved] = source.splice(index, 1);
         dest.unshift(moved);
-        window.VNSiteStore.save(cmsData);
         renderProjectsList();
+        await persistAllChanges();
       });
 
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "comment-action-btn delete-btn";
       delBtn.textContent = "Excluir";
-      delBtn.addEventListener("click", () => {
+      delBtn.addEventListener("click", async () => {
         const list = category === "ongoing" ? cmsData.ongoing : cmsData.completed;
         list.splice(index, 1);
-        window.VNSiteStore.save(cmsData);
         renderProjectsList();
+        await persistAllChanges();
       });
 
       actions.appendChild(editBtn);
@@ -518,7 +543,7 @@
     });
   }
 
-  projectEditorForm.addEventListener("submit", (e) => {
+  projectEditorForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const targetCategory = projCategory.value;
 
@@ -609,9 +634,9 @@
       destList.unshift(projectObj);
     }
 
-    window.VNSiteStore.save(cmsData);
     projectEditorForm.classList.add("hidden");
     renderProjectsList();
+    await persistAllChanges(cfgSavedMsg);
   });
 
   // TAB 3: Exportar / Publicar no GitHub / Restaurar
@@ -727,13 +752,11 @@
     downloadFile("backup-site-vn.json", JSON.stringify(cmsData, null, 2), "application/json");
   });
 
-  resetDefaultsBtn.addEventListener("click", () => {
+  resetDefaultsBtn.addEventListener("click", async () => {
     cmsData = window.VNSiteStore.reset();
     populateConfigForm();
     renderProjectsList();
-    devNoticeMsg.textContent = "✓ Dados restaurados para o padrão original.";
-    devNoticeMsg.classList.remove("hidden");
-    setTimeout(() => devNoticeMsg.classList.add("hidden"), 2500);
+    await persistAllChanges(devNoticeMsg);
   });
 
   // Inicializa se já estiver logado na sessão

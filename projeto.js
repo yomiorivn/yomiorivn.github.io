@@ -58,18 +58,36 @@ const bannerImg = document.getElementById("projectBannerImg");
 const bannerTitle = document.getElementById("projectBannerTitle");
 const bannerSubtitle = document.getElementById("projectBannerSubtitle");
 
-if (!project) {
-  detailContainer.innerHTML = `
-    <div class="about-card">
-      <p>Projeto não encontrado. Volte para a página inicial para escolher outro título.</p>
-    </div>
-  `;
-} else {
+function renderProjectDetail(data) {
+  if (window.VNSiteStore) {
+    window.VNSiteStore.applyGlobalConfig(data.config);
+  }
+
+  const allProjects = [
+    ...data.completed.map((p, i) => ({ ...p, category: "Tradução concluída", _idx: i })),
+    ...data.ongoing.map((p, i) => ({ ...p, category: "Projeto em andamento", _idx: i }))
+  ];
+
+  const project = allProjects.find(
+    (p) => (p.slug || slugify(p.title, p._idx)) === targetSlug
+  );
+
+  detailContainer.innerHTML = "";
+
+  if (!project) {
+    detailContainer.innerHTML = `
+      <div class="about-card">
+        <p>Projeto não encontrado. Volte para a página inicial para escolher outro título.</p>
+      </div>
+    `;
+    return;
+  }
+
   document.title = `${project.title} - YomioriVN`;
 
   if (bannerImg) {
     const fallbackBanner =
-      (cmsData.config && cmsData.config.defaultBanner) ||
+      (data.config && data.config.defaultBanner) ||
       (typeof DEFAULT_BANNER !== "undefined" ? DEFAULT_BANNER : bannerImg.src);
     bannerImg.src = project.banner || fallbackBanner;
     bannerImg.alt = `Capa de ${project.title}`;
@@ -380,10 +398,18 @@ if (!project) {
   layout.appendChild(downloadSection);
 
   detailContainer.appendChild(layout);
+}
 
-  if (window.renderCommentsSection) {
-    window.renderCommentsSection("commentsMount", `projeto:${targetSlug || "geral"}`);
-  }
+renderProjectDetail(cmsData);
+
+if (window.renderCommentsSection) {
+  window.renderCommentsSection("commentsMount", `projeto:${targetSlug || "geral"}`);
+}
+
+if (window.VNSiteStore && window.VNSiteStore.loadRemote) {
+  window.VNSiteStore.loadRemote().then((remoteData) => {
+    renderProjectDetail(remoteData);
+  });
 }
 
 function openLightbox(src, alt) {
