@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="yomiBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="55%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#db2777" />
+    </linearGradient>
+    <linearGradient id="yomiPage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e0e7ff" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#yomiBg)" />
+  <!-- Livro aberto / páginas dobradas (Yomiori) -->
+  <path d="M14 21C14 19.3 15.3 18 17 18H29C30.7 18 32 19.3 32 21V45C30 43.2 27.5 42.5 24.5 42.5H17C15.3 42.5 14 41.2 14 39.5V21Z" fill="url(#yomiPage)" />
+  <path d="M50 21C50 19.3 48.7 18 47 18H35C33.3 18 32 19.3 32 21V45C34 43.2 36.5 42.5 39.5 42.5H47C48.7 42.5 50 41.2 50 39.5V21Z" fill="url(#yomiPage)" fill-opacity="0.9" />
+  <!-- Marcador / brilho central -->
+  <path d="M32 11L34.4 16.6L40 19L34.4 21.4L32 27L29.6 21.4L24 19L29.6 16.6Z" fill="#fde047" />
+</svg>

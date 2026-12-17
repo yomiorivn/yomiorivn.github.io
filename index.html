@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YomioriVN - Traduções de Visual Novels</title>
+  <meta name="description" content="Catálogo de traduções de Visual Novels para português brasileiro, com projetos concluídos e em andamento." />
+  <meta property="og:title" content="YomioriVN - Visual Novels em Português" />
+  <meta property="og:description" content="Catálogo de traduções de Visual Novels para português brasileiro." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="top-nav" aria-label="Menu principal">
+    <div class="top-nav-inner">
+      <span class="brand-badge">
+        <img class="brand-icon" src="favicon.svg" alt="" aria-hidden="true" />
+        <span class="brand-text">YomioriVN</span>
+      </span>
+      <div class="nav-links">
+        <button class="nav-item active" data-page="home" type="button">
+          Home
+        </button>
+        <button class="nav-item" data-page="em-andamento" type="button">
+          Projetos em andamento
+        </button>
+        <button class="nav-item" data-page="sobre" type="button">
+          Sobre
+        </button>
+        <a class="nav-item nav-panel-link" href="painel.html" style="text-decoration: none;">
+          Painel Dev
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero-banner">
+    <img class="hero-banner-img" src="img/yomiori-capa.jpg" alt="Capa do site YomioriVN" />
+    <div class="hero-banner-overlay">
+      <div class="hero-banner-content">
+        <span class="hero-tag">YomioriVN — Visual Novels em Português</span>
+        <p class="hero-subtitle">Traduções feitas de fãs para fãs</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME: Projetos Concluídos -->
+    <section class="page active" id="page-home" aria-labelledby="heading-concluidos">
+      <header class="page-header">
+        <div class="page-title-group">
+          <span class="title-accent" aria-hidden="true"></span>
+          <h1 id="heading-concluidos">Traduções concluídas</h1>
+        </div>
+        <span class="count-badge" id="completedCount"></span>
+      </header>
+
+      <div class="search-bar-wrapper">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Buscar visual novel pelo nome..."
+          aria-label="Buscar visual novel pelo nome"
+        />
+      </div>
+
+      <div class="projects-grid" id="completedGrid"></div>
+
+      <nav class="pagination" id="completedPagination" aria-label="Paginação de projetos concluídos"></nav>
+    </section>
+
+    <!-- PROJETOS EM ANDAMENTO -->
+    <section class="page" id="page-em-andamento" aria-labelledby="heading-andamento">
+      <header class="page-header">
+        <div class="page-title-group">
+          <span class="title-accent" aria-hidden="true"></span>
+          <h1 id="heading-andamento">Projetos em andamento</h1>
+        </div>
+        <span class="count-badge" id="ongoingCount"></span>
+      </header>
+
+      <div class="projects-grid" id="ongoingGrid"></div>
+    </section>
+
+    <!-- SOBRE -->
+    <section class="page" id="page-sobre" aria-labelledby="heading-sobre">
+      <header class="page-header">
+        <div class="page-title-group">
+          <span class="title-accent" aria-hidden="true"></span>
+          <h1 id="heading-sobre">Sobre</h1>
+        </div>
+      </header>
+
+      <div class="about-card">
+        <p>
+          Espaço reservado para apresentar o projeto, a equipe de tradução, ferramentas utilizadas e formas de contato.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>© 2026 YomioriVN — Todos os direitos reservados.</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="site-store.js"></script>
+  <script src="banner.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

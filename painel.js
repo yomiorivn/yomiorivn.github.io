@@ -1,0 +1,462 @@
+(function () {
+  const DEV_SESSION_KEY = "vn_dev_logged_in";
+  const DEV_USER = "dev";
+  const DEV_PASS = "admin123";
+
+  const loginView = document.getElementById("loginView");
+  const dashboardView = document.getElementById("dashboardView");
+  const loginForm = document.getElementById("loginForm");
+  const loginUser = document.getElementById("loginUser");
+  const loginPass = document.getElementById("loginPass");
+  const loginError = document.getElementById("loginError");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  let cmsData = window.VNSiteStore.load();
+  let editingTarget = null; // { category: "completed"|"ongoing", index: number } ou null (novo)
+
+  function setLoggedIn(isLogged) {
+    if (isLogged) {
+      sessionStorage.setItem(DEV_SESSION_KEY, "1");
+      loginView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      populateConfigForm();
+      renderProjectsList();
+    } else {
+      sessionStorage.removeItem(DEV_SESSION_KEY);
+      loginView.classList.remove("hidden");
+      dashboardView.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+    }
+  }
+
+  loginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (loginUser.value.trim() === DEV_USER && loginPass.value === DEV_PASS) {
+      loginError.classList.add("hidden");
+      setLoggedIn(true);
+    } else {
+      loginError.classList.remove("hidden");
+    }
+  });
+
+  logoutBtn.addEventListener("click", () => setLoggedIn(false));
+
+  // Abas do painel
+  const tabBtns = document.querySelectorAll(".panel-tab-btn");
+  const tabPanes = document.querySelectorAll(".panel-tab-pane");
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      tabPanes.forEach((p) => p.classList.toggle("active", p.id === `tab-${btn.dataset.tab}`));
+    });
+  });
+
+  // TAB 1: Configurações Gerais
+  const configForm = document.getElementById("configForm");
+  const cfgBrandName = document.getElementById("cfgBrandName");
+  const cfgHeroTag = document.getElementById("cfgHeroTag");
+  const cfgHeroSubtitle = document.getElementById("cfgHeroSubtitle");
+  const cfgDefaultBanner = document.getElementById("cfgDefaultBanner");
+  const cfgAboutText = document.getElementById("cfgAboutText");
+  const cfgFooterText = document.getElementById("cfgFooterText");
+  const cfgSupabaseUrl = document.getElementById("cfgSupabaseUrl");
+  const cfgSupabaseKey = document.getElementById("cfgSupabaseKey");
+  const cfgCommentsLocked = document.getElementById("cfgCommentsLocked");
+  const cfgSavedMsg = document.getElementById("cfgSavedMsg");
+  const testSupabaseBtn = document.getElementById("testSupabaseBtn");
+  const supabaseTestMsg = document.getElementById("supabaseTestMsg");
+
+  function populateConfigForm() {
+    const c = cmsData.config;
+    cfgBrandName.value = c.brandName || "";
+    cfgHeroTag.value = c.heroTag || "";
+    cfgHeroSubtitle.value = c.heroSubtitle || "";
+    cfgDefaultBanner.value = c.defaultBanner || "";
+    cfgAboutText.value = c.aboutText || "";
+    cfgFooterText.value = c.footerText || "";
+    cfgSupabaseUrl.value = c.supabaseUrl || "";
+    cfgSupabaseKey.value = c.supabaseAnonKey || "";
+    cfgCommentsLocked.checked = Boolean(c.commentsLocked);
+  }
+
+  configForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    cmsData.config = {
+      ...cmsData.config,
+      brandName: cfgBrandName.value.trim(),
+      heroTag: cfgHeroTag.value.trim(),
+      heroSubtitle: cfgHeroSubtitle.value.trim(),
+      defaultBanner: cfgDefaultBanner.value.trim(),
+      aboutText: cfgAboutText.value.trim(),
+      footerText: cfgFooterText.value.trim(),
+      supabaseUrl: cfgSupabaseUrl.value.trim().replace(/\/$/, ""),
+      supabaseAnonKey: cfgSupabaseKey.value.trim(),
+      commentsLocked: cfgCommentsLocked.checked
+    };
+    window.VNSiteStore.save(cmsData);
+    cfgSavedMsg.classList.remove("hidden");
+    setTimeout(() => cfgSavedMsg.classList.add("hidden"), 2500);
+  });
+
+  if (testSupabaseBtn) {
+    testSupabaseBtn.addEventListener("click", async () => {
+      const url = cfgSupabaseUrl.value.trim().replace(/\/$/, "");
+      const key = cfgSupabaseKey.value.trim();
+      supabaseTestMsg.classList.remove("hidden");
+      if (!url || !key) {
+        supabaseTestMsg.style.color = "#e11d48";
+        supabaseTestMsg.textContent = "Preencha a Supabase URL e a Key primeiro.";
+        return;
+      }
+      supabaseTestMsg.style.color = "#64748b";
+      supabaseTestMsg.textContent = "Testando...";
+      try {
+        const headers = { apikey: key };
+        if (!key.startsWith("sb_publishable_")) {
+          headers.Authorization = `Bearer ${key}`;
+        }
+        const res = await fetch(`${url}/rest/v1/comments?select=id&limit=1`, { headers });
+        if (res.ok) {
+          supabaseTestMsg.style.color = "#059669";
+          supabaseTestMsg.textContent = "✓ Conectado! Tabela comments encontrada.";
+        } else if (res.status === 404) {
+          supabaseTestMsg.style.color = "#e11d48";
+          supabaseTestMsg.textContent = "✗ Erro 404: falta rodar o SQL para criar a tabela 'comments' no Supabase.";
+        } else {
+          supabaseTestMsg.style.color = "#e11d48";
+          supabaseTestMsg.textContent = `✗ Erro HTTP ${res.status} ao conectar.`;
+        }
+      } catch (err) {
+        supabaseTestMsg.style.color = "#e11d48";
+        supabaseTestMsg.textContent = `✗ Falha de rede: ${err.message}`;
+      }
+    });
+  }
+
+  // TAB 2: Projetos
+  const panelProjectSearch = document.getElementById("panelProjectSearch");
+  const panelProjectsList = document.getElementById("panelProjectsList");
+  const newProjectBtn = document.getElementById("newProjectBtn");
+  const projectEditorForm = document.getElementById("projectEditorForm");
+  const editorHeading = document.getElementById("editorHeading");
+  const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+  const projCategory = document.getElementById("projCategory");
+  const projTitle = document.getElementById("projTitle");
+  const projSlug = document.getElementById("projSlug");
+  const projReleaseDate = document.getElementById("projReleaseDate");
+  const projProgress = document.getElementById("projProgress");
+  const projProgressApi = document.getElementById("projProgressApi");
+  const projStageTextos = document.getElementById("projStageTextos");
+  const projStageGraficos = document.getElementById("projStageGraficos");
+  const projStageRevisao = document.getElementById("projStageRevisao");
+  const projCover = document.getElementById("projCover");
+  const projBanner = document.getElementById("projBanner");
+  const projSynopsis = document.getElementById("projSynopsis");
+  const projTeam = document.getElementById("projTeam");
+  const projLanguage = document.getElementById("projLanguage");
+  const projPlatform = document.getElementById("projPlatform");
+  const projTransNotes = document.getElementById("projTransNotes");
+  const projScreenshots = document.getElementById("projScreenshots");
+  const charsEditorList = document.getElementById("charsEditorList");
+  const downloadsEditorList = document.getElementById("downloadsEditorList");
+  const addCharBtn = document.getElementById("addCharBtn");
+  const addDownloadBtn = document.getElementById("addDownloadBtn");
+
+  function renderProjectsList() {
+    const q = (panelProjectSearch.value || "").trim().toLowerCase();
+    panelProjectsList.innerHTML = "";
+
+    const combined = [
+      ...cmsData.ongoing.map((p, i) => ({ project: p, category: "ongoing", index: i })),
+      ...cmsData.completed.map((p, i) => ({ project: p, category: "completed", index: i }))
+    ].filter((item) => !q || item.project.title.toLowerCase().includes(q));
+
+    combined.forEach(({ project, category, index }) => {
+      const row = document.createElement("div");
+      row.className = "panel-project-row";
+
+      const info = document.createElement("div");
+      info.className = "panel-project-row-info";
+
+      const thumb = document.createElement("img");
+      thumb.src = project.cover;
+      thumb.alt = project.title;
+      thumb.referrerPolicy = "no-referrer";
+
+      const textBox = document.createElement("div");
+      const titleEl = document.createElement("strong");
+      titleEl.textContent = project.title;
+      const badgeEl = document.createElement("span");
+      badgeEl.className = "detail-pill";
+      badgeEl.textContent = category === "ongoing" ? "Em andamento" : "Concluído";
+      textBox.appendChild(titleEl);
+      textBox.appendChild(badgeEl);
+
+      info.appendChild(thumb);
+      info.appendChild(textBox);
+
+      const actions = document.createElement("div");
+      actions.className = "panel-row-actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "comment-cancel-btn";
+      editBtn.textContent = "Editar";
+      editBtn.addEventListener("click", () => openEditor(category, index));
+
+      const moveBtn = document.createElement("button");
+      moveBtn.type = "button";
+      moveBtn.className = "comment-cancel-btn";
+      moveBtn.textContent = category === "ongoing" ? "Concluir" : "Mover p/ Andamento";
+      moveBtn.addEventListener("click", () => {
+        const source = category === "ongoing" ? cmsData.ongoing : cmsData.completed;
+        const dest = category === "ongoing" ? cmsData.completed : cmsData.ongoing;
+        const [moved] = source.splice(index, 1);
+        dest.unshift(moved);
+        window.VNSiteStore.save(cmsData);
+        renderProjectsList();
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "comment-action-btn delete-btn";
+      delBtn.textContent = "Excluir";
+      delBtn.addEventListener("click", () => {
+        const list = category === "ongoing" ? cmsData.ongoing : cmsData.completed;
+        list.splice(index, 1);
+        window.VNSiteStore.save(cmsData);
+        renderProjectsList();
+      });
+
+      actions.appendChild(editBtn);
+      actions.appendChild(moveBtn);
+      actions.appendChild(delBtn);
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      panelProjectsList.appendChild(row);
+    });
+  }
+
+  panelProjectSearch.addEventListener("input", renderProjectsList);
+
+  function addCharacterEditorRow(char = {}) {
+    const box = document.createElement("div");
+    box.className = "panel-dynamic-item";
+    box.innerHTML = `
+      <div class="panel-grid-3">
+        <input type="text" class="comment-input char-name" placeholder="Nome" value="${escapeAttr(char.name || "")}" required />
+        <input type="text" class="comment-input char-role" placeholder="Papel (ex: Protagonista)" value="${escapeAttr(char.role || "")}" />
+        <input type="url" class="comment-input char-image" placeholder="URL da imagem" value="${escapeAttr(char.image || "")}" />
+      </div>
+      <textarea class="comment-textarea char-traits" rows="2" placeholder="Características (1 por linha)">${escapeHtml((char.traits || []).join("\n"))}</textarea>
+      <textarea class="comment-textarea char-desc" rows="2" placeholder="Descrição">${escapeHtml(char.description || "")}</textarea>
+      <button type="button" class="comment-action-btn delete-btn remove-dyn-btn">Remover personagem</button>
+    `;
+    box.querySelector(".remove-dyn-btn").addEventListener("click", () => box.remove());
+    charsEditorList.appendChild(box);
+  }
+
+  function addDownloadEditorRow(dl = {}) {
+    const box = document.createElement("div");
+    box.className = "panel-dynamic-item";
+    box.innerHTML = `
+      <div class="panel-grid-3">
+        <input type="text" class="comment-input dl-label" placeholder="Rótulo (ex: Patch PT-BR)" value="${escapeAttr(dl.label || "")}" required />
+        <input type="text" class="comment-input dl-version" placeholder="Versão (ex: v1.0)" value="${escapeAttr(dl.version || "")}" />
+        <input type="text" class="comment-input dl-url" placeholder="URL do download" value="${escapeAttr(dl.url || "")}" required />
+      </div>
+      <button type="button" class="comment-action-btn delete-btn remove-dyn-btn">Remover download</button>
+    `;
+    box.querySelector(".remove-dyn-btn").addEventListener("click", () => box.remove());
+    downloadsEditorList.appendChild(box);
+  }
+
+  function escapeAttr(str) {
+    return String(str).replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function openEditor(category, index) {
+    editingTarget = index === null ? null : { category, index };
+    const p =
+      editingTarget !== null
+        ? (category === "ongoing" ? cmsData.ongoing : cmsData.completed)[index]
+        : {};
+
+    editorHeading.textContent = editingTarget ? `Editando: ${p.title}` : "Novo Projeto";
+    projCategory.value = category || "completed";
+    projTitle.value = p.title || "";
+    projSlug.value = p.slug || "";
+    projReleaseDate.value = p.releaseDate || "";
+    projProgress.value = p.progress || "";
+    projProgressApi.value = p.progressApi || "";
+    projStageTextos.value = p.stages && p.stages.textos !== undefined ? p.stages.textos : "";
+    projStageGraficos.value = p.stages && p.stages.graficos !== undefined ? p.stages.graficos : "";
+    projStageRevisao.value = p.stages && p.stages.revisao !== undefined ? p.stages.revisao : "";
+    projCover.value = p.cover || "";
+    projBanner.value = p.banner || "";
+    projSynopsis.value = p.synopsis || p.description || "";
+    projTeam.value = (p.translationInfo && p.translationInfo.team) || "";
+    projLanguage.value = (p.translationInfo && p.translationInfo.language) || "";
+    projPlatform.value = (p.translationInfo && p.translationInfo.platform) || "";
+    projTransNotes.value = (p.translationInfo && p.translationInfo.notes) || "";
+    projScreenshots.value = (p.screenshots || []).join("\n");
+
+    charsEditorList.innerHTML = "";
+    (p.characters || []).forEach((c) => addCharacterEditorRow(c));
+
+    downloadsEditorList.innerHTML = "";
+    (p.downloads || []).forEach((d) => addDownloadEditorRow(d));
+
+    projectEditorForm.classList.remove("hidden");
+    projectEditorForm.scrollIntoView({ behavior: "smooth" });
+  }
+
+  newProjectBtn.addEventListener("click", () => openEditor("completed", null));
+  cancelEditBtn.addEventListener("click", () => projectEditorForm.classList.add("hidden"));
+  addCharBtn.addEventListener("click", () => addCharacterEditorRow());
+  addDownloadBtn.addEventListener("click", () => addDownloadEditorRow());
+
+  projectEditorForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const targetCategory = projCategory.value;
+
+    const projectObj = {
+      title: projTitle.value.trim(),
+      releaseDate: projReleaseDate.value.trim(),
+      progress: projProgress.value.trim() || undefined,
+      cover: projCover.value.trim()
+    };
+
+    if (projSlug.value.trim()) projectObj.slug = projSlug.value.trim();
+    if (projProgressApi.value.trim()) projectObj.progressApi = projProgressApi.value.trim();
+    if (projBanner.value.trim()) projectObj.banner = projBanner.value.trim();
+    if (projSynopsis.value.trim()) projectObj.synopsis = projSynopsis.value.trim();
+
+    if (
+      projStageTextos.value !== "" ||
+      projStageGraficos.value !== "" ||
+      projStageRevisao.value !== ""
+    ) {
+      projectObj.stages = {
+        textos: Number(projStageTextos.value || 0),
+        graficos: Number(projStageGraficos.value || 0),
+        revisao: Number(projStageRevisao.value || 0)
+      };
+    }
+
+    if (
+      projTeam.value.trim() ||
+      projLanguage.value.trim() ||
+      projPlatform.value.trim() ||
+      projTransNotes.value.trim()
+    ) {
+      projectObj.translationInfo = {
+        team: projTeam.value.trim() || undefined,
+        language: projLanguage.value.trim() || undefined,
+        platform: projPlatform.value.trim() || undefined,
+        notes: projTransNotes.value.trim() || undefined
+      };
+    }
+
+    const shots = projScreenshots.value
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (shots.length > 0) projectObj.screenshots = shots;
+
+    const chars = Array.from(charsEditorList.querySelectorAll(".panel-dynamic-item")).map((box) => {
+      const traits = box
+        .querySelector(".char-traits")
+        .value.split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return {
+        name: box.querySelector(".char-name").value.trim(),
+        role: box.querySelector(".char-role").value.trim() || undefined,
+        image: box.querySelector(".char-image").value.trim() || undefined,
+        traits: traits.length > 0 ? traits : undefined,
+        description: box.querySelector(".char-desc").value.trim() || undefined
+      };
+    });
+    if (chars.length > 0) projectObj.characters = chars;
+
+    const dls = Array.from(downloadsEditorList.querySelectorAll(".panel-dynamic-item")).map((box) => ({
+      label: box.querySelector(".dl-label").value.trim(),
+      version: box.querySelector(".dl-version").value.trim() || undefined,
+      url: box.querySelector(".dl-url").value.trim()
+    }));
+    if (dls.length > 0) projectObj.downloads = dls;
+
+    if (editingTarget) {
+      const oldList = editingTarget.category === "ongoing" ? cmsData.ongoing : cmsData.completed;
+      if (editingTarget.category === targetCategory) {
+        oldList[editingTarget.index] = projectObj;
+      } else {
+        oldList.splice(editingTarget.index, 1);
+        const newList = targetCategory === "ongoing" ? cmsData.ongoing : cmsData.completed;
+        newList.unshift(projectObj);
+      }
+    } else {
+      const destList = targetCategory === "ongoing" ? cmsData.ongoing : cmsData.completed;
+      destList.unshift(projectObj);
+    }
+
+    window.VNSiteStore.save(cmsData);
+    projectEditorForm.classList.add("hidden");
+    renderProjectsList();
+  });
+
+  // TAB 3: Exportar / Restaurar
+  const exportDataJsBtn = document.getElementById("exportDataJsBtn");
+  const exportJsonBtn = document.getElementById("exportJsonBtn");
+  const resetDefaultsBtn = document.getElementById("resetDefaultsBtn");
+  const devNoticeMsg = document.getElementById("devNoticeMsg");
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  exportDataJsBtn.addEventListener("click", () => {
+    const content = `// Gerado pelo Painel Dev\nconst DEFAULT_SITE_CONFIG = ${JSON.stringify(
+      cmsData.config,
+      null,
+      2
+    )};\n\nconst DEFAULT_BANNER = DEFAULT_SITE_CONFIG.defaultBanner;\n\nconst COMPLETED_PROJECTS = ${JSON.stringify(
+      cmsData.completed,
+      null,
+      2
+    )};\n\nconst ONGOING_PROJECTS = ${JSON.stringify(cmsData.ongoing, null, 2)};\n`;
+    downloadFile("data.js", content, "application/javascript;charset=utf-8");
+  });
+
+  exportJsonBtn.addEventListener("click", () => {
+    downloadFile("backup-site-vn.json", JSON.stringify(cmsData, null, 2), "application/json");
+  });
+
+  resetDefaultsBtn.addEventListener("click", () => {
+    cmsData = window.VNSiteStore.reset();
+    populateConfigForm();
+    renderProjectsList();
+    devNoticeMsg.textContent = "✓ Dados restaurados para o padrão original.";
+    devNoticeMsg.classList.remove("hidden");
+    setTimeout(() => devNoticeMsg.classList.add("hidden"), 2500);
+  });
+
+  // Inicializa se já estiver logado na sessão
+  if (sessionStorage.getItem(DEV_SESSION_KEY) === "1") {
+    setLoggedIn(true);
+  }
+})();

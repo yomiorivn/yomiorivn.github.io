@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Dev - YomioriVN</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="top-nav" aria-label="Menu do Painel">
+    <div class="top-nav-inner">
+      <span class="brand-badge">
+        <img class="brand-icon" src="favicon.svg" alt="" aria-hidden="true" />
+        <span class="brand-text">Painel Dev • YomioriVN</span>
+      </span>
+      <div class="nav-links">
+        <a class="nav-item" href="index.html#home" style="text-decoration: none;">Voltar ao Site</a>
+        <button class="nav-item hidden" id="logoutBtn" type="button">Sair</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TELA DE LOGIN DEV -->
+    <section id="loginView" class="panel-login-box">
+      <div class="page-title-group" style="margin-bottom: 12px;">
+        <span class="title-accent" aria-hidden="true"></span>
+        <h1>Acesso ao Painel Dev</h1>
+      </div>
+      <p class="detail-description" style="margin-bottom: 16px;">
+        Ambiente de teste local para editar tudo no site (exceto comentários, que permanecem travados).
+      </p>
+
+      <div class="dev-credentials-hint">
+        <strong>Dados de teste (Dev):</strong> Usuário: <code>dev</code> | Senha: <code>admin123</code>
+      </div>
+
+      <form id="loginForm" class="panel-form">
+        <label class="panel-label">
+          Usuário
+          <input type="text" id="loginUser" class="comment-input" value="dev" required />
+        </label>
+        <label class="panel-label">
+          Senha
+          <input type="password" id="loginPass" class="comment-input" value="admin123" required />
+        </label>
+        <p id="loginError" class="panel-error hidden">Usuário ou senha inválidos.</p>
+        <button type="submit" class="comment-submit-btn">Entrar no Painel</button>
+      </form>
+    </section>
+
+    <!-- PAINEL PRINCIPAL -->
+    <section id="dashboardView" class="hidden">
+      <div class="panel-tabs">
+        <button class="panel-tab-btn active" data-tab="geral" type="button">Configurações do Site</button>
+        <button class="panel-tab-btn" data-tab="projetos" type="button">Projetos (Concluídos & Andamento)</button>
+        <button class="panel-tab-btn" data-tab="exportar" type="button">Dados Dev / Exportar</button>
+      </div>
+
+      <!-- TAB 1: CONFIGURAÇÕES GERAIS -->
+      <div class="panel-tab-pane active" id="tab-geral">
+        <form id="configForm" class="panel-form">
+          <div class="panel-grid-2">
+            <label class="panel-label">
+              Nome da Marca (Menu)
+              <input type="text" id="cfgBrandName" class="comment-input" required />
+            </label>
+            <label class="panel-label">
+              Título da Capa (Banner)
+              <input type="text" id="cfgHeroTag" class="comment-input" required />
+            </label>
+          </div>
+
+          <label class="panel-label">
+            Subtítulo da Capa (Banner)
+            <input type="text" id="cfgHeroSubtitle" class="comment-input" />
+          </label>
+
+          <label class="panel-label">
+            URL da Capa Padrão (Home e páginas sem capa própria)
+            <input type="url" id="cfgDefaultBanner" class="comment-input" required />
+          </label>
+
+          <label class="panel-label">
+            Texto da Aba "Sobre"
+            <textarea id="cfgAboutText" class="comment-textarea" rows="4"></textarea>
+          </label>
+
+          <label class="panel-label">
+            Texto do Rodapé
+            <input type="text" id="cfgFooterText" class="comment-input" required />
+          </label>
+
+          <div class="panel-grid-2">
+            <label class="panel-label">
+              Supabase URL (opcional — ativa comentários online)
+              <input type="url" id="cfgSupabaseUrl" class="comment-input" placeholder="https://seu-projeto.supabase.co" />
+            </label>
+            <label class="panel-label">
+              Supabase Anon Key (Public)
+              <input type="text" id="cfgSupabaseKey" class="comment-input" placeholder="Cole aqui a anon/publishable key" />
+            </label>
+          </div>
+
+          <label class="panel-checkbox-row">
+            <input type="checkbox" id="cfgCommentsLocked" />
+            <span>Travar novos comentários e exclusões em todo o site (modo moderação)</span>
+          </label>
+
+          <div class="panel-actions-row">
+            <button type="submit" class="comment-submit-btn">Salvar Configurações</button>
+            <button type="button" id="testSupabaseBtn" class="comment-cancel-btn">Testar Conexão Supabase</button>
+            <span id="cfgSavedMsg" class="panel-saved-msg hidden">✓ Salvo com sucesso!</span>
+            <span id="supabaseTestMsg" class="panel-saved-msg hidden"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: PROJETOS -->
+      <div class="panel-tab-pane" id="tab-projetos">
+        <div class="panel-toolbar">
+          <input type="search" id="panelProjectSearch" class="search-input" placeholder="Filtrar projetos..." />
+          <button type="button" id="newProjectBtn" class="comment-submit-btn">+ Novo Projeto</button>
+        </div>
+
+        <div id="panelProjectsList" class="panel-projects-list"></div>
+
+        <!-- EDITOR DE PROJETO -->
+        <form id="projectEditorForm" class="panel-editor-box hidden">
+          <div class="panel-editor-header">
+            <h2 id="editorHeading">Editar Projeto</h2>
+            <button type="button" id="cancelEditBtn" class="comment-cancel-btn">Cancelar</button>
+          </div>
+
+          <div class="panel-grid-2">
+            <label class="panel-label">
+              Categoria
+              <select id="projCategory" class="comment-input">
+                <option value="completed">Tradução Concluída (Home)</option>
+                <option value="ongoing">Projeto em Andamento</option>
+              </select>
+            </label>
+            <label class="panel-label">
+              Título do Projeto
+              <input type="text" id="projTitle" class="comment-input" required />
+            </label>
+          </div>
+
+          <div class="panel-grid-2">
+            <label class="panel-label">
+              Slug (URL amigável, opcional)
+              <input type="text" id="projSlug" class="comment-input" placeholder="ex: kana-okaeri" />
+            </label>
+            <label class="panel-label">
+              Data de Lançamento / Previsão
+              <input type="text" id="projReleaseDate" class="comment-input" placeholder="DD/MM/AAAA ou Previsão: Em breve" required />
+            </label>
+          </div>
+
+          <div class="panel-grid-2">
+            <label class="panel-label">
+              Texto de Progresso
+              <input type="text" id="projProgress" class="comment-input" placeholder="100% traduzido" />
+            </label>
+            <label class="panel-label">
+              URL da API de Progresso (GitHub JSON, opcional)
+              <input type="text" id="projProgressApi" class="comment-input" placeholder="api/kana-okaeri.json" />
+            </label>
+          </div>
+
+          <div class="panel-grid-3">
+            <label class="panel-label">
+              Textos (%)
+              <input type="number" id="projStageTextos" class="comment-input" min="0" max="100" placeholder="0-100" />
+            </label>
+            <label class="panel-label">
+              Gráficos (%)
+              <input type="number" id="projStageGraficos" class="comment-input" min="0" max="100" placeholder="0-100" />
+            </label>
+            <label class="panel-label">
+              Revisão (%)
+              <input type="number" id="projStageRevisao" class="comment-input" min="0" max="100" placeholder="0-100" />
+            </label>
+          </div>
+
+          <div class="panel-grid-2">
+            <label class="panel-label">
+              URL da Capa do Card (3:4)
+              <input type="url" id="projCover" class="comment-input" required />
+            </label>
+            <label class="panel-label">
+              URL do Banner Próprio (opcional)
+              <input type="url" id="projBanner" class="comment-input" placeholder="Vazio = usa capa da Home" />
+            </label>
+          </div>
+
+          <label class="panel-label">
+            Sinopse
+            <textarea id="projSynopsis" class="comment-textarea" rows="3"></textarea>
+          </label>
+
+          <div class="panel-grid-3">
+            <label class="panel-label">
+              Equipe
+              <input type="text" id="projTeam" class="comment-input" placeholder="YomioriVN" />
+            </label>
+            <label class="panel-label">
+              Idioma
+              <input type="text" id="projLanguage" class="comment-input" placeholder="Português (BR)" />
+            </label>
+            <label class="panel-label">
+              Plataforma
+              <input type="text" id="projPlatform" class="comment-input" placeholder="PC" />
+            </label>
+          </div>
+
+          <label class="panel-label">
+            Notas sobre a tradução
+            <textarea id="projTransNotes" class="comment-textarea" rows="2"></textarea>
+          </label>
+
+          <label class="panel-label">
+            Screenshots (1 URL por linha)
+            <textarea id="projScreenshots" class="comment-textarea" rows="3" placeholder="https://..."></textarea>
+          </label>
+
+          <div class="panel-subblock">
+            <div class="panel-subblock-header">
+              <strong>Personagens</strong>
+              <button type="button" id="addCharBtn" class="comment-cancel-btn">+ Adicionar Personagem</button>
+            </div>
+            <div id="charsEditorList" class="panel-dynamic-list"></div>
+          </div>
+
+          <div class="panel-subblock">
+            <div class="panel-subblock-header">
+              <strong>Downloads</strong>
+              <button type="button" id="addDownloadBtn" class="comment-cancel-btn">+ Adicionar Download</button>
+            </div>
+            <div id="downloadsEditorList" class="panel-dynamic-list"></div>
+          </div>
+
+          <div class="panel-actions-row">
+            <button type="submit" class="comment-submit-btn">Salvar Projeto</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 3: EXPORTAR / DADOS DEV -->
+      <div class="panel-tab-pane" id="tab-exportar">
+        <div class="panel-dev-box">
+          <p class="detail-description">
+            As alterações feitas aqui são salvas automaticamente no <code>localStorage</code> do seu navegador para testes imediatos.
+            Quando quiser publicar no GitHub Pages, baixe o arquivo <strong>data.js</strong> atualizado e substitua na pasta do projeto.
+          </p>
+          <div class="panel-actions-row">
+            <button type="button" id="exportDataJsBtn" class="download-btn">Baixar data.js atualizado</button>
+            <button type="button" id="exportJsonBtn" class="download-btn secondary">Baixar backup JSON</button>
+            <button type="button" id="resetDefaultsBtn" class="comment-cancel-btn">Restaurar padrão original</button>
+          </div>
+          <p id="devNoticeMsg" class="panel-saved-msg hidden"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>© 2026 YomioriVN — Todos os direitos reservados.</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="site-store.js"></script>
+  <script src="painel.js"></script>
+</body>
+</html>
