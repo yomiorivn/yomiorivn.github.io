@@ -33,79 +33,88 @@ const ONGOING_PROJECTS = [
     cover: "https://t.vndb.org/cv/03/88403.jpg",
     banner: "https://t.vndb.org/sf/85/187885.jpg",
     synopsis:
-      "Kana sofre de uma doença grave e passou a maior parte da vida entrando e saindo do hospital. Takamichi Toudou, seu irmão mais velho, faria qualquer coisa para vê-la melhorar. Quando recebe a terrível notícia de que Kana tem no máximo mais seis meses de vida, sua frustração e impotência vêm à tona. Mesmo diante da atenção ciumenta de Yumi, ele passa a enxergar seus sentimentos por Kana de outra forma — especialmente depois de descobrir o segredo de sua família. Ele buscará uma maneira de salvar Kana ou aceitará seu destino, aproveitando o último tempo que ainda têm juntos?",
+      "Kana Todo sofre de uma grave doença renal crônica que exige internações frequentes e diálise desde a infância. Takamichi (Taka), seu irmão mais velho, faria qualquer coisa para vê-la bem. Acompanhando cerca de dez anos da vida dos irmãos — da infância até a fase universitária —, a história explora memória, culpa, amadurecimento e o impacto da doença na família. Quando Taka recebe a notícia de que Kana tem no máximo mais seis meses de vida, sua frustração e impotência vêm à tona, colocando à prova seus laços com Kana, sua amiga de infância Yumi e um segredo guardado pela família.",
     characters: [
       {
-        name: "Toudou Kana",
+        name: "Kana Todo",
         role: "Heroína",
         image: "https://t.vndb.org/ch/20/39120.jpg",
         traits: [
-          "Idade: 18 anos",
-          "Condição: Insuficiência renal"
+          "Idade: 8 anos (infância) até 18 anos",
+          "Condição: Insuficiência renal crônica / diálise",
+          "Personalidade: Sensível, observadora, gentil e apegada ao irmão"
         ],
         description:
-          "A irmã mais nova de Takamichi. Por conta de uma insuficiência renal, passa a maior parte do tempo internada no hospital. Não tem muitos amigos e é bastante apegada ao irmão."
+          "Irmã mais nova de Taka. Por conta das longas internações hospitalares, não tem muitos amigos e é muito dependente do irmão mais velho, a quem chama carinhosamente de 'Oniichan' mesmo aos 18 anos. Alterna doçura infantil com uma lucidez dolorosa sobre sua condição."
       },
       {
-        name: "Toudou Takamichi",
+        name: "Takamichi Todo (Taka)",
         role: "Protagonista",
         image: "https://t.vndb.org/ch/07/38907.jpg",
         traits: [
-          "Papel: Irmão mais velho de Kana"
+          "Idade: ~10 anos (infância) até ~20 anos (universidade)",
+          "Relação: Irmão mais velho de Kana (2 anos mais velho)",
+          "Personalidade: Introspectivo, protetor, teimoso e reflexivo"
         ],
         description:
-          "Um jovem comum que se importa profundamente com a irmã mais nova. Na infância sentia ciúmes da atenção que os pais davam a Kana, mas após um incidente passou a apoiá-la mais do que qualquer irmão comum, estando sempre ao lado dela quando precisa."
+          "Narrador em primeira pessoa. Na infância era travesso e sentia ciúmes da atenção dos pais por Kana, mas após um incidente passou a protegê-la acima de tudo. Amadurece carregando o peso emocional de tentar salvar a irmã."
       },
       {
-        name: "Kashima Yumi",
-        role: "Colega de classe",
+        name: "Yumi Kashima",
+        role: "Amiga de infância",
         image: "https://t.vndb.org/ch/08/38908.jpg",
         traits: [
-          "Relação: Mesma escola de Takamichi"
+          "Idade: Mesma faixa etária de Taka",
+          "Relação: Amiga de infância e colega desde a escola até a universidade",
+          "Personalidade: Ativa, decidida, leal e direta"
         ],
         description:
-          "Uma garota que estuda na mesma escola que Takamichi. Ele gostava dela até um incidente ocorrido na quinta série, depois do qual passou a detestá-la; ainda assim, Yumi nunca deixou de ir atrás dele."
+          "Colega de escola de Taka e filha de um médico (Dr. Kashima). Espontânea e provocadora no dia a dia, mas também sensível quando Taka se fecha emocionalmente diante dos problemas com Kana."
       },
       {
-        name: "Kondou Miki",
-        role: "Enfermeira",
+        name: "Mikiko (\"Miki\")",
+        role: "Veterana universitária",
         image: "https://t.vndb.org/ch/11/38911.jpg",
         traits: [
-          "Profissão: Enfermeira do hospital"
+          "Relação: Veterana e amiga de Taka na universidade",
+          "Personalidade: Confiante, sociável e de língua afiada"
         ],
         description:
-          "A enfermeira que cuida de Kana desde que ela era pequena. Hoje já experiente, continua acompanhando o tratamento de perto e trata Kana e Takamichi como se fossem seus próprios irmãos mais novos."
+          "Conhecida na faculdade como 'Queen Mikiko'. Apesar do humor ácido e da postura descontraída, mostra-se surpreendentemente solidária, firme e acolhedora com Taka e sua família nos momentos mais difíceis."
       },
       {
-        name: "Itou Yuuta",
-        role: "Colega de Kana",
+        name: "Yuta Itou",
+        role: "Amigo de Kana e Taka",
         image: "https://t.vndb.org/ch/10/38910.jpg",
         traits: [
-          "Relação: Colega de escola de Kana"
+          "Relação: Colega de escola de Kana na pré-adolescência",
+          "Personalidade: Impulsivo, protetor, bem-humorado e leal"
         ],
         description:
-          "Um dos colegas de classe de Kana. No início implicava com ela por faltar muito às aulas e por sua timidez, mas acabou se arrependendo, desenvolveu interesse por ela e hoje faz o possível para protegê-la na escola."
+          "No início implicava com Kana por suas faltas e timidez, mas se arrependeu, tornou-se um grande protetor contra o bullying escolar e passou a ser um amigo próximo tanto de Kana quanto de Taka."
       },
       {
-        name: "Kirihara Sumako",
-        role: "Tia de Takamichi",
+        name: "Sumako Kirihara",
+        role: "Tia / Paciente",
         image: "https://t.vndb.org/ch/27/39127.jpg",
         traits: [
-          "Condição: Paciente em cuidados paliativos"
+          "Relação: Tia de Takamichi e mãe de Cana Kirihara",
+          "Personalidade: Acolhedora, serena e calorosa"
         ],
         description:
-          "Tia de Takamichi. Acometida por um câncer terminal que lhe tirou o orgulho e a antiga posição, hoje vive tranquilamente em uma casa de repouso."
+          "Internada em cuidados paliativos por conta de um câncer terminal. Mesmo debilitada, recebe Taka com serenidade e carinho maternal, sendo peça importante no arco sobre segredos familiares."
       },
       {
-        name: "Kirihara Kana",
+        name: "Cana Kirihara",
         role: "Prima de Takamichi",
         image: "https://t.vndb.org/ch/30/39130.jpg",
         traits: [
-          "Parentesco: Filha de Sumako",
-          "Personalidade: Alegre, energética e esportiva"
+          "Idade: Cerca de 5 a 6 anos",
+          "Condição: Insuficiência hepática",
+          "Personalidade: Enérgica, inocente, carinhosa e esportiva"
         ],
         description:
-          "Filha de Sumako. Tem o mesmo nome de Kana, mas uma personalidade oposta: é animada, persistente e adora esportes, embora também precise viver no hospital por conta de uma insuficiência hepática."
+          "Filha de Sumako. Tem o mesmo som de nome que Kana (grafado como 'Cana' na localização para diferenciar), mas uma personalidade oposta: cheia de energia e apaixonada por esportes, mesmo vivendo no hospital."
       }
     ],
     translationInfo: {
