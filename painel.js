@@ -351,7 +351,7 @@
   }
 
   async function translateEnToPt(text) {
-    if (!text || !text.trim()) return "";
+    if (!text || !text.trim()) return { text: "", translated: true };
     try {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=${encodeURIComponent(text)}`;
       const res = await fetch(url);
@@ -359,7 +359,7 @@
         const data = await res.json();
         if (Array.isArray(data) && Array.isArray(data[0])) {
           const joined = data[0].map((chunk) => (chunk && chunk[0]) || "").join("");
-          if (joined.trim()) return joined.trim();
+          if (joined.trim()) return { text: joined.trim(), translated: true };
         }
       }
     } catch {
@@ -372,13 +372,13 @@
       if (res.ok) {
         const data = await res.json();
         if (data && data.responseData && data.responseData.translatedText) {
-          return data.responseData.translatedText;
+          return { text: data.responseData.translatedText, translated: true };
         }
       }
     } catch {
       // Mantém texto original em inglês se ambos falharem
     }
-    return text;
+    return { text, translated: false };
   }
 
   if (vndbImportBtn) {
@@ -463,13 +463,15 @@
           (c) => c.image && c.image.url && (c.image.sexual ?? 0) <= 0.5
         );
 
+        let translatedOk = false;
         if (shouldTranslate) {
           vndbImportMsg.textContent = "Traduzindo sinopse e personagens para PT-BR...";
-          const [translatedSynopsis, ...translatedDescs] = await Promise.all([
+          const [synRes, ...descResults] = await Promise.all([
             translateEnToPt(rawSynopsis),
             ...sfwChars.map((c) => translateEnToPt(cleanVndbText(c.description)))
           ]);
-          if (translatedSynopsis) projSynopsis.value = translatedSynopsis;
+          translatedOk = synRes.translated || descResults.some((r) => r.translated);
+          if (synRes.text) projSynopsis.value = synRes.text;
           if (sfwChars.length > 0) {
             charsEditorList.innerHTML = "";
             sfwChars.forEach((c, idx) => {
@@ -479,7 +481,7 @@
                 name: c.name,
                 image: c.image.url,
                 traits,
-                description: translatedDescs[idx] || cleanVndbText(c.description)
+                description: (descResults[idx] && descResults[idx].text) || cleanVndbText(c.description)
               });
             });
           }
@@ -500,10 +502,13 @@
           }
         }
 
-        vndbImportMsg.style.color = "#059669";
-        vndbImportMsg.textContent = `✓ Importado de ${vn.id} (${sfwChars.length} personagens${
-          shouldTranslate ? " traduzidos" : ""
-        }). Revise e salve!`;
+        vndbImportMsg.style.color = shouldTranslate && !translatedOk ? "#b45309" : "#059669";
+        vndbImportMsg.textContent =
+          shouldTranslate && !translatedOk
+            ? `Importado de ${vn.id} (${sfwChars.length} personagens), mas o navegador bloqueou o tradutor automático (verifique AdBlock/extensões).`
+            : `✓ Importado de ${vn.id} (${sfwChars.length} personagens${
+                shouldTranslate ? " traduzidos" : ""
+              }). Revise e salve!`;
       } catch (err) {
         vndbImportMsg.style.color = "#e11d48";
         vndbImportMsg.textContent = `✗ Erro ao consultar VNDB: ${err.message}`;
