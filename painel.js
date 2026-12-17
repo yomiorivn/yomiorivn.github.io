@@ -158,6 +158,7 @@
   const projOriginalRelease = document.getElementById("projOriginalRelease");
   const projVndbUrl = document.getElementById("projVndbUrl");
   const vndbSearchInput = document.getElementById("vndbSearchInput");
+  const vndbAutoTranslate = document.getElementById("vndbAutoTranslate");
   const vndbImportBtn = document.getElementById("vndbImportBtn");
   const vndbImportMsg = document.getElementById("vndbImportMsg");
   const projSynopsis = document.getElementById("projSynopsis");
@@ -349,6 +350,37 @@
     return `${d}/${m}/${y}`;
   }
 
+  async function translateEnToPt(text) {
+    if (!text || !text.trim()) return "";
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          const joined = data[0].map((chunk) => (chunk && chunk[0]) || "").join("");
+          if (joined.trim()) return joined.trim();
+        }
+      }
+    } catch {
+      // Fallback para MyMemory
+    }
+
+    try {
+      const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=en|pt-BR`;
+      const res = await fetch(mmUrl);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.responseData && data.responseData.translatedText) {
+          return data.responseData.translatedText;
+        }
+      }
+    } catch {
+      // Mantém texto original em inglês se ambos falharem
+    }
+    return text;
+  }
+
   if (vndbImportBtn) {
     vndbImportBtn.addEventListener("click", async () => {
       const q = (vndbSearchInput.value || "").trim();
@@ -424,27 +456,54 @@
           projScreenshots.value = sfwShots.join("\n");
         }
 
-        if (vn.description) projSynopsis.value = cleanVndbText(vn.description);
+        const shouldTranslate = vndbAutoTranslate && vndbAutoTranslate.checked;
+        const rawSynopsis = cleanVndbText(vn.description);
 
         const sfwChars = (chJson.results || []).filter(
           (c) => c.image && c.image.url && (c.image.sexual ?? 0) <= 0.5
         );
-        if (sfwChars.length > 0) {
-          charsEditorList.innerHTML = "";
-          sfwChars.forEach((c) => {
-            const traits = [];
-            if (c.age) traits.push(`Idade: ${c.age} anos`);
-            addCharacterEditorRow({
-              name: c.name,
-              image: c.image.url,
-              traits,
-              description: cleanVndbText(c.description)
+
+        if (shouldTranslate) {
+          vndbImportMsg.textContent = "Traduzindo sinopse e personagens para PT-BR...";
+          const [translatedSynopsis, ...translatedDescs] = await Promise.all([
+            translateEnToPt(rawSynopsis),
+            ...sfwChars.map((c) => translateEnToPt(cleanVndbText(c.description)))
+          ]);
+          if (translatedSynopsis) projSynopsis.value = translatedSynopsis;
+          if (sfwChars.length > 0) {
+            charsEditorList.innerHTML = "";
+            sfwChars.forEach((c, idx) => {
+              const traits = [];
+              if (c.age) traits.push(`Idade: ${c.age} anos`);
+              addCharacterEditorRow({
+                name: c.name,
+                image: c.image.url,
+                traits,
+                description: translatedDescs[idx] || cleanVndbText(c.description)
+              });
             });
-          });
+          }
+        } else {
+          if (rawSynopsis) projSynopsis.value = rawSynopsis;
+          if (sfwChars.length > 0) {
+            charsEditorList.innerHTML = "";
+            sfwChars.forEach((c) => {
+              const traits = [];
+              if (c.age) traits.push(`Idade: ${c.age} anos`);
+              addCharacterEditorRow({
+                name: c.name,
+                image: c.image.url,
+                traits,
+                description: cleanVndbText(c.description)
+              });
+            });
+          }
         }
 
         vndbImportMsg.style.color = "#059669";
-        vndbImportMsg.textContent = `✓ Importado de ${vn.id} (${sfwChars.length} personagens). Revise/traduza e salve!`;
+        vndbImportMsg.textContent = `✓ Importado de ${vn.id} (${sfwChars.length} personagens${
+          shouldTranslate ? " traduzidos" : ""
+        }). Revise e salve!`;
       } catch (err) {
         vndbImportMsg.style.color = "#e11d48";
         vndbImportMsg.textContent = `✗ Erro ao consultar VNDB: ${err.message}`;
