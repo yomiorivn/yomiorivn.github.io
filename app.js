@@ -252,6 +252,13 @@ navItems.forEach((btn) => {
   });
 });
 
+window.addEventListener("hashchange", () => {
+  const hash = window.location.hash.replace("#", "");
+  if (hash && ["home", "em-andamento", "sobre"].includes(hash)) {
+    switchPage(hash);
+  }
+});
+
 if (searchInput) {
   searchInput.addEventListener("input", (e) => {
     searchQuery = e.target.value;
