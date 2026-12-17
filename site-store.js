@@ -42,6 +42,12 @@
     if (mergedConfig.heroTag === "Visual Novels em Português") {
       mergedConfig.heroTag = "YomioriVN — Visual Novels em Português";
     }
+    if (!mergedConfig.supabaseUrl && defaults.config.supabaseUrl) {
+      mergedConfig.supabaseUrl = defaults.config.supabaseUrl;
+    }
+    if (!mergedConfig.supabaseAnonKey && defaults.config.supabaseAnonKey) {
+      mergedConfig.supabaseAnonKey = defaults.config.supabaseAnonKey;
+    }
 
     return {
       config: mergedConfig,

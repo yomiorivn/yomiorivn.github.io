@@ -59,8 +59,9 @@
     const password = loginPass.value || "";
 
     const cfg = (cmsData && cmsData.config) || {};
-    const sbUrl = (cfg.supabaseUrl || "").trim().replace(/\/$/, "");
-    const sbKey = (cfg.supabaseAnonKey || "").trim();
+    const defCfg = typeof DEFAULT_SITE_CONFIG !== "undefined" ? DEFAULT_SITE_CONFIG : {};
+    const sbUrl = (cfg.supabaseUrl || defCfg.supabaseUrl || "").trim().replace(/\/$/, "");
+    const sbKey = (cfg.supabaseAnonKey || defCfg.supabaseAnonKey || "").trim();
 
     if (!sbUrl || !sbKey) {
       loginError.textContent = "Supabase URL e Key não configurados no data.js.";
