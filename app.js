@@ -162,7 +162,9 @@ function renderCompletedProjects(page = 1) {
   if (pageItems.length === 0) {
     const empty = document.createElement("p");
     empty.className = "search-empty";
-    empty.textContent = `Nenhum projeto encontrado para "${searchQuery.trim()}".`;
+    empty.textContent = searchQuery.trim()
+      ? `Nenhum projeto encontrado para "${searchQuery.trim()}".`
+      : "Nenhum projeto concluído cadastrado ainda.";
     completedGrid.appendChild(empty);
   } else {
     pageItems.forEach((project, idx) => {
@@ -213,12 +215,22 @@ function renderPagination(totalPages) {
 
 function renderOngoingProjects() {
   ongoingGrid.innerHTML = "";
-  ongoingProjectsList.forEach((project, idx) => {
-    ongoingGrid.appendChild(createProjectCard(project, idx));
-  });
+  if (ongoingProjectsList.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "search-empty";
+    empty.textContent = "Nenhum projeto em andamento no momento.";
+    ongoingGrid.appendChild(empty);
+  } else {
+    ongoingProjectsList.forEach((project, idx) => {
+      ongoingGrid.appendChild(createProjectCard(project, idx));
+    });
+  }
 
   if (ongoingCount) {
-    ongoingCount.textContent = `${ongoingProjectsList.length} projetos`;
+    ongoingCount.textContent =
+      ongoingProjectsList.length === 1
+        ? "1 projeto"
+        : `${ongoingProjectsList.length} projetos`;
   }
 }
 
