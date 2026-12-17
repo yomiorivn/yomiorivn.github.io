@@ -210,10 +210,12 @@
     }
 
     setLikedId(comment.id, nextLiked);
-    await supabaseRequest(sb, `comments?id=eq.${encodeURIComponent(comment.id)}`, {
-      method: "PATCH",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ likes: nextLikes })
+    await supabaseRequest(sb, "rpc/like_comment", {
+      method: "POST",
+      body: JSON.stringify({
+        target_id: comment.id,
+        delta: nextLiked ? 1 : -1
+      })
     });
   }
 

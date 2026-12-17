@@ -117,19 +117,25 @@
     return localData;
   }
 
-  // Salva o estado completo direto no Supabase via RPC protegida por senha
-  async function saveRemoteCmsData(data, adminPass) {
+  // Salva o estado completo direto no Supabase usando JWT do Supabase Auth
+  async function saveRemoteCmsData(data, accessToken) {
     saveCmsData(data);
     const sb = getSupabaseCreds(data);
     if (!sb) {
       throw new Error("Supabase URL e Key não configurados.");
     }
+    if (!accessToken) {
+      throw new Error("Sessão administrativa não autenticada.");
+    }
 
     const res = await fetch(`${sb.url}/rest/v1/rpc/save_site_state`, {
       method: "POST",
-      headers: buildHeaders(sb.key),
+      headers: {
+        apikey: sb.key,
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
-        admin_pass: adminPass,
         new_data: data
       })
     });

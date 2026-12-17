@@ -26,27 +26,23 @@
     <section id="loginView" class="panel-login-box">
       <div class="page-title-group" style="margin-bottom: 12px;">
         <span class="title-accent" aria-hidden="true"></span>
-        <h1>Acesso ao Painel Dev</h1>
+        <h1>Acesso Administrativo</h1>
       </div>
       <p class="detail-description" style="margin-bottom: 16px;">
-        Ambiente de teste local para editar tudo no site (exceto comentários, que permanecem travados).
+        Entre com sua conta administrativa cadastrada no Supabase Authentication.
       </p>
-
-      <div class="dev-credentials-hint">
-        <strong>Dados de teste (Dev):</strong> Usuário: <code>dev</code> | Senha: <code>admin123</code>
-      </div>
 
       <form id="loginForm" class="panel-form">
         <label class="panel-label">
-          Usuário
-          <input type="text" id="loginUser" class="comment-input" value="dev" required />
+          E-mail
+          <input type="email" id="loginUser" class="comment-input" placeholder="seu-email@exemplo.com" required />
         </label>
         <label class="panel-label">
           Senha
-          <input type="password" id="loginPass" class="comment-input" value="admin123" required />
+          <input type="password" id="loginPass" class="comment-input" placeholder="Sua senha do Supabase" required />
         </label>
-        <p id="loginError" class="panel-error hidden">Usuário ou senha inválidos.</p>
-        <button type="submit" class="comment-submit-btn">Entrar no Painel</button>
+        <p id="loginError" class="panel-error hidden">E-mail ou senha inválidos.</p>
+        <button type="submit" id="loginSubmitBtn" class="comment-submit-btn">Entrar</button>
       </form>
     </section>
 
@@ -323,8 +319,8 @@
     </div>
   </footer>
 
-  <script src="data.js?v=6"></script>
-  <script src="site-store.js?v=6"></script>
-  <script src="painel.js?v=6"></script>
+  <script src="data.js?v=7"></script>
+  <script src="site-store.js?v=7"></script>
+  <script src="painel.js?v=7"></script>
 </body>
 </html>
