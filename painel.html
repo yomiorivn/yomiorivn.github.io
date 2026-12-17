@@ -133,6 +133,17 @@
             <button type="button" id="cancelEditBtn" class="comment-cancel-btn">Cancelar</button>
           </div>
 
+          <div class="panel-subblock">
+            <div class="panel-subblock-header">
+              <strong>Importar automático do VNDB</strong>
+              <span id="vndbImportMsg" class="panel-saved-msg hidden"></span>
+            </div>
+            <div class="panel-actions-row">
+              <input type="text" id="vndbSearchInput" class="comment-input" style="flex: 1;" placeholder="Digite o ID (ex: v2) ou o nome da VN (ex: Kana)" />
+              <button type="button" id="vndbImportBtn" class="comment-submit-btn">Buscar no VNDB</button>
+            </div>
+          </div>
+
           <div class="panel-grid-2">
             <label class="panel-label">
               Categoria
@@ -192,6 +203,28 @@
             <label class="panel-label">
               URL do Banner Próprio (opcional)
               <input type="url" id="projBanner" class="comment-input" placeholder="Vazio = usa capa da Home" />
+            </label>
+          </div>
+
+          <div class="panel-grid-2">
+            <label class="panel-label">
+              Desenvolvedora (opcional)
+              <input type="text" id="projDeveloper" class="comment-input" placeholder="ex: D.O. / Key" />
+            </label>
+            <label class="panel-label">
+              Duração estimada (opcional)
+              <input type="text" id="projDuration" class="comment-input" placeholder="ex: ~11 horas" />
+            </label>
+          </div>
+
+          <div class="panel-grid-2">
+            <label class="panel-label">
+              Lançamento original (opcional)
+              <input type="text" id="projOriginalRelease" class="comment-input" placeholder="ex: 25/06/1999" />
+            </label>
+            <label class="panel-label">
+              Link do VNDB (opcional)
+              <input type="url" id="projVndbUrl" class="comment-input" placeholder="https://vndb.org/v2" />
             </label>
           </div>
 

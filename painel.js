@@ -153,6 +153,13 @@
   const projStageRevisao = document.getElementById("projStageRevisao");
   const projCover = document.getElementById("projCover");
   const projBanner = document.getElementById("projBanner");
+  const projDeveloper = document.getElementById("projDeveloper");
+  const projDuration = document.getElementById("projDuration");
+  const projOriginalRelease = document.getElementById("projOriginalRelease");
+  const projVndbUrl = document.getElementById("projVndbUrl");
+  const vndbSearchInput = document.getElementById("vndbSearchInput");
+  const vndbImportBtn = document.getElementById("vndbImportBtn");
+  const vndbImportMsg = document.getElementById("vndbImportMsg");
   const projSynopsis = document.getElementById("projSynopsis");
   const projTeam = document.getElementById("projTeam");
   const projLanguage = document.getElementById("projLanguage");
@@ -301,6 +308,10 @@
     projStageRevisao.value = p.stages && p.stages.revisao !== undefined ? p.stages.revisao : "";
     projCover.value = p.cover || "";
     projBanner.value = p.banner || "";
+    projDeveloper.value = p.developer || "";
+    projDuration.value = p.duration || "";
+    projOriginalRelease.value = p.originalRelease || "";
+    projVndbUrl.value = p.vndbUrl || "";
     projSynopsis.value = p.synopsis || p.description || "";
     projTeam.value = (p.translationInfo && p.translationInfo.team) || "";
     projLanguage.value = (p.translationInfo && p.translationInfo.language) || "";
@@ -323,6 +334,126 @@
   addCharBtn.addEventListener("click", () => addCharacterEditorRow());
   addDownloadBtn.addEventListener("click", () => addDownloadEditorRow());
 
+  function cleanVndbText(raw) {
+    if (!raw) return "";
+    return raw
+      .replace(/\[url=[^\]]+\]([\s\S]*?)\[\/url\]/gi, "$1")
+      .replace(/\[\/?(?:b|i|u|s|spoiler|quote|code|raw)\]/gi, "")
+      .replace(/\[From .*?\]/gi, "")
+      .trim();
+  }
+
+  function formatVndbDate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "";
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  if (vndbImportBtn) {
+    vndbImportBtn.addEventListener("click", async () => {
+      const q = (vndbSearchInput.value || "").trim();
+      vndbImportMsg.classList.remove("hidden");
+      if (!q) {
+        vndbImportMsg.style.color = "#e11d48";
+        vndbImportMsg.textContent = "Digite o ID (ex: v2) ou o nome da VN.";
+        return;
+      }
+
+      vndbImportBtn.disabled = true;
+      vndbImportMsg.style.color = "#64748b";
+      vndbImportMsg.textContent = "Buscando no VNDB...";
+
+      try {
+        const filter = /^v\d+$/i.test(q) ? ["id", "=", q.toLowerCase()] : ["search", "=", q];
+        const vnRes = await fetch("https://api.vndb.org/kana/vn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filters: filter,
+            fields:
+              "id, title, released, length_minutes, description, developers.name, image.url, screenshots.url, screenshots.sexual, screenshots.violence",
+            results: 1
+          })
+        });
+        if (!vnRes.ok) throw new Error(`HTTP ${vnRes.status}`);
+        const vnJson = await vnRes.json();
+        const vn = vnJson.results && vnJson.results[0];
+        if (!vn) {
+          vndbImportMsg.style.color = "#e11d48";
+          vndbImportMsg.textContent = "Nenhuma VN encontrada no VNDB.";
+          vndbImportBtn.disabled = false;
+          return;
+        }
+
+        const chRes = await fetch("https://api.vndb.org/kana/character", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filters: ["vn", "=", ["id", "=", vn.id]],
+            fields: "id, name, description, image.url, image.sexual, age",
+            results: 12
+          })
+        });
+        const chJson = chRes.ok ? await chRes.json() : { results: [] };
+
+        projTitle.value = vn.title || "";
+        if (!projSlug.value.trim() && vn.title) {
+          projSlug.value = vn.title
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+        }
+        if (vn.released) projOriginalRelease.value = formatVndbDate(vn.released);
+        if (vn.developers && vn.developers.length > 0) {
+          projDeveloper.value = vn.developers.map((d) => d.name).join(" / ");
+        }
+        if (vn.length_minutes) {
+          projDuration.value = `~${Math.max(1, Math.round(vn.length_minutes / 60))} horas`;
+        }
+        projVndbUrl.value = `https://vndb.org/${vn.id}`;
+        if (vn.image && vn.image.url) projCover.value = vn.image.url;
+
+        const sfwShots = (vn.screenshots || [])
+          .filter((s) => s.url && (s.sexual ?? 0) <= 0.5 && (s.violence ?? 0) <= 0.5)
+          .slice(0, 6)
+          .map((s) => s.url);
+        if (sfwShots.length > 0) {
+          if (!projBanner.value.trim()) projBanner.value = sfwShots[0];
+          projScreenshots.value = sfwShots.join("\n");
+        }
+
+        if (vn.description) projSynopsis.value = cleanVndbText(vn.description);
+
+        const sfwChars = (chJson.results || []).filter(
+          (c) => c.image && c.image.url && (c.image.sexual ?? 0) <= 0.5
+        );
+        if (sfwChars.length > 0) {
+          charsEditorList.innerHTML = "";
+          sfwChars.forEach((c) => {
+            const traits = [];
+            if (c.age) traits.push(`Idade: ${c.age} anos`);
+            addCharacterEditorRow({
+              name: c.name,
+              image: c.image.url,
+              traits,
+              description: cleanVndbText(c.description)
+            });
+          });
+        }
+
+        vndbImportMsg.style.color = "#059669";
+        vndbImportMsg.textContent = `✓ Importado de ${vn.id} (${sfwChars.length} personagens). Revise/traduza e salve!`;
+      } catch (err) {
+        vndbImportMsg.style.color = "#e11d48";
+        vndbImportMsg.textContent = `✗ Erro ao consultar VNDB: ${err.message}`;
+      } finally {
+        vndbImportBtn.disabled = false;
+      }
+    });
+  }
+
   projectEditorForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const targetCategory = projCategory.value;
@@ -337,6 +468,12 @@
     if (projSlug.value.trim()) projectObj.slug = projSlug.value.trim();
     if (projProgressApi.value.trim()) projectObj.progressApi = projProgressApi.value.trim();
     if (projBanner.value.trim()) projectObj.banner = projBanner.value.trim();
+    if (projDeveloper.value.trim()) projectObj.developer = projDeveloper.value.trim();
+    if (projDuration.value.trim()) projectObj.duration = projDuration.value.trim();
+    if (projOriginalRelease.value.trim()) {
+      projectObj.originalRelease = projOriginalRelease.value.trim();
+    }
+    if (projVndbUrl.value.trim()) projectObj.vndbUrl = projVndbUrl.value.trim();
     if (projSynopsis.value.trim()) projectObj.synopsis = projSynopsis.value.trim();
 
     if (
