@@ -126,10 +126,17 @@ function renderProjectDetail(data) {
   catPill.textContent = project.category;
   meta.appendChild(catPill);
 
-  if (project.progress) {
+  const isOngoing = project.category === "Projeto em andamento";
+  const effectiveProgress = !isOngoing
+    ? (project.progress && !/textos|gráficos|revisão/i.test(project.progress)
+        ? project.progress
+        : "100% traduzido")
+    : project.progress;
+
+  if (effectiveProgress) {
     const progPill = document.createElement("span");
     progPill.className = "detail-pill";
-    progPill.textContent = `Progresso: ${project.progress}`;
+    progPill.textContent = `Progresso: ${effectiveProgress}`;
     meta.appendChild(progPill);
   }
 
