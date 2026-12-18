@@ -57,8 +57,14 @@ function createProjectCard(project, index, isOngoing = false) {
   img.referrerPolicy = "no-referrer";
   coverWrapper.appendChild(img);
 
-  if (project.progress) {
-    const percentMatch = project.progress.match(/\d+%/);
+  const effectiveProgress = !isOngoing
+    ? (project.progress && !/textos|gráficos|revisão/i.test(project.progress)
+        ? project.progress
+        : "100% traduzido")
+    : project.progress;
+
+  if (effectiveProgress) {
+    const percentMatch = effectiveProgress.match(/\d+%/);
     if (percentMatch) {
       const badge = document.createElement("span");
       badge.className = "status-badge";
@@ -68,7 +74,7 @@ function createProjectCard(project, index, isOngoing = false) {
 
     const overlay = document.createElement("div");
     overlay.className = "project-overlay";
-    overlay.textContent = `Progresso: ${project.progress}`;
+    overlay.textContent = `Progresso: ${effectiveProgress}`;
     coverWrapper.appendChild(overlay);
   }
 
