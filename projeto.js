@@ -301,7 +301,7 @@ function renderProjectDetail(data) {
     "Espaço reservado para informações sobre a equipe, revisão, gráficos e detalhes técnicos da tradução.";
   transSection.appendChild(notesP);
 
-  if (project.stages) {
+  if (project.category === "Projeto em andamento" && project.stages) {
     const stagesBox = document.createElement("div");
     stagesBox.className = "stages-detail";
     const renderStages = (etapas) => {

@@ -331,6 +331,20 @@
         const source = category === "ongoing" ? cmsData.ongoing : cmsData.completed;
         const dest = category === "ongoing" ? cmsData.completed : cmsData.ongoing;
         const [moved] = source.splice(index, 1);
+
+        if (category === "ongoing") {
+          // Converte para o padrão de projeto concluído
+          moved.progress = "100% traduzido";
+          if (!moved.releaseDate || /^(Previsão:|Em breve)/i.test(moved.releaseDate)) {
+            const now = new Date();
+            const dd = String(now.getDate()).padStart(2, "0");
+            const mm = String(now.getMonth() + 1).padStart(2, "0");
+            moved.releaseDate = `${dd}/${mm}/${now.getFullYear()}`;
+          }
+          delete moved.stages;
+          delete moved.progressApi;
+        }
+
         dest.unshift(moved);
         renderProjectsList();
         await persistAllChanges(projectsStatusMsg);

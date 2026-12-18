@@ -36,7 +36,7 @@ function getProjectSlug(project, index) {
   return base || `projeto-${index + 1}`;
 }
 
-function createProjectCard(project, index) {
+function createProjectCard(project, index, isOngoing = false) {
   const card = document.createElement("article");
   card.className = "project-card";
 
@@ -93,7 +93,7 @@ function createProjectCard(project, index) {
   card.appendChild(title);
   card.appendChild(date);
 
-  if (project.stages) {
+  if (isOngoing && project.stages) {
     const stagesBox = document.createElement("div");
     stagesBox.className = "stages-mini";
     stagesBox.innerHTML = buildStagesHtml(project.stages);
@@ -222,7 +222,7 @@ function renderOngoingProjects() {
     ongoingGrid.appendChild(empty);
   } else {
     ongoingProjectsList.forEach((project, idx) => {
-      ongoingGrid.appendChild(createProjectCard(project, idx));
+      ongoingGrid.appendChild(createProjectCard(project, idx, true));
     });
   }
 
