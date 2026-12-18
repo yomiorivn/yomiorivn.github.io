@@ -1,5 +1,7 @@
 (function () {
   const DEV_TOKEN_KEY = "vn_supabase_admin_jwt";
+  const DEV_REFRESH_KEY = "vn_supabase_admin_refresh";
+  const DEV_EXPIRES_KEY = "vn_supabase_admin_expires";
 
   const loginView = document.getElementById("loginView");
   const dashboardView = document.getElementById("dashboardView");
@@ -9,18 +11,60 @@
   const loginError = document.getElementById("loginError");
   const loginSubmitBtn = document.getElementById("loginSubmitBtn");
   const logoutBtn = document.getElementById("logoutBtn");
+  const projectsStatusMsg = document.getElementById("projectsStatusMsg");
 
   let cmsData = window.VNSiteStore.load();
   let editingTarget = null; // { category: "completed"|"ongoing", index: number } ou null (novo)
 
-  function getAccessToken() {
-    return sessionStorage.getItem(DEV_TOKEN_KEY) || "";
+  function getSupabaseCreds() {
+    const cfg = (cmsData && cmsData.config) || {};
+    const defCfg = typeof DEFAULT_SITE_CONFIG !== "undefined" ? DEFAULT_SITE_CONFIG : {};
+    return {
+      sbUrl: (cfg.supabaseUrl || defCfg.supabaseUrl || "").trim().replace(/\/$/, ""),
+      sbKey: (cfg.supabaseAnonKey || defCfg.supabaseAnonKey || "").trim()
+    };
+  }
+
+  async function getValidAccessToken() {
+    const token = sessionStorage.getItem(DEV_TOKEN_KEY) || "";
+    const expiresAt = Number(sessionStorage.getItem(DEV_EXPIRES_KEY) || 0);
+    const refreshToken = sessionStorage.getItem(DEV_REFRESH_KEY) || "";
+
+    if (token && (!expiresAt || Date.now() < expiresAt - 30000)) {
+      return token;
+    }
+
+    if (refreshToken) {
+      const { sbUrl, sbKey } = getSupabaseCreds();
+      if (sbUrl && sbKey) {
+        try {
+          const res = await fetch(`${sbUrl}/auth/v1/token?grant_type=refresh_token`, {
+            method: "POST",
+            headers: { apikey: sbKey, "Content-Type": "application/json" },
+            body: JSON.stringify({ refresh_token: refreshToken })
+          });
+          const body = await res.json().catch(() => ({}));
+          if (res.ok && body.access_token) {
+            sessionStorage.setItem(DEV_TOKEN_KEY, body.access_token);
+            if (body.refresh_token) sessionStorage.setItem(DEV_REFRESH_KEY, body.refresh_token);
+            if (body.expires_in) {
+              sessionStorage.setItem(DEV_EXPIRES_KEY, String(Date.now() + body.expires_in * 1000));
+            }
+            return body.access_token;
+          }
+        } catch {
+          // Segue para logout se falhar
+        }
+      }
+    }
+    return token;
   }
 
   async function persistAllChanges(statusEl) {
     window.VNSiteStore.save(cmsData);
     try {
-      await window.VNSiteStore.saveRemote(cmsData, getAccessToken());
+      const token = await getValidAccessToken();
+      await window.VNSiteStore.saveRemote(cmsData, token);
       if (statusEl) {
         statusEl.style.color = "#059669";
         statusEl.textContent = "✓ Salvo online no site (Supabase)!";
@@ -28,9 +72,16 @@
         setTimeout(() => statusEl.classList.add("hidden"), 3000);
       }
     } catch (err) {
+      const msg = err.message || "Erro desconhecido";
+      if (/401|jwt|expired|autenticada/i.test(msg)) {
+        await setLoggedIn(false);
+        loginError.textContent = "Sua sessão expirou. Faça login novamente para salvar/excluir no Supabase.";
+        loginError.classList.remove("hidden");
+        return;
+      }
       if (statusEl) {
         statusEl.style.color = "#e11d48";
-        statusEl.textContent = `Falha ao salvar online: ${err.message}`;
+        statusEl.textContent = `Falha ao salvar online: ${msg}`;
         statusEl.classList.remove("hidden");
       }
     }
@@ -46,6 +97,8 @@
       renderProjectsList();
     } else {
       sessionStorage.removeItem(DEV_TOKEN_KEY);
+      sessionStorage.removeItem(DEV_REFRESH_KEY);
+      sessionStorage.removeItem(DEV_EXPIRES_KEY);
       loginView.classList.remove("hidden");
       dashboardView.classList.add("hidden");
       logoutBtn.classList.add("hidden");
@@ -58,10 +111,7 @@
     const email = (loginUser.value || "").trim();
     const password = loginPass.value || "";
 
-    const cfg = (cmsData && cmsData.config) || {};
-    const defCfg = typeof DEFAULT_SITE_CONFIG !== "undefined" ? DEFAULT_SITE_CONFIG : {};
-    const sbUrl = (cfg.supabaseUrl || defCfg.supabaseUrl || "").trim().replace(/\/$/, "");
-    const sbKey = (cfg.supabaseAnonKey || defCfg.supabaseAnonKey || "").trim();
+    const { sbUrl, sbKey } = getSupabaseCreds();
 
     if (!sbUrl || !sbKey) {
       loginError.textContent = "Supabase URL e Key não configurados no data.js.";
@@ -87,6 +137,10 @@
       }
 
       sessionStorage.setItem(DEV_TOKEN_KEY, body.access_token);
+      if (body.refresh_token) sessionStorage.setItem(DEV_REFRESH_KEY, body.refresh_token);
+      if (body.expires_in) {
+        sessionStorage.setItem(DEV_EXPIRES_KEY, String(Date.now() + body.expires_in * 1000));
+      }
       loginPass.value = "";
       await setLoggedIn(true);
     } catch (err) {
@@ -279,7 +333,7 @@
         const [moved] = source.splice(index, 1);
         dest.unshift(moved);
         renderProjectsList();
-        await persistAllChanges();
+        await persistAllChanges(projectsStatusMsg);
       });
 
       const delBtn = document.createElement("button");
@@ -290,7 +344,7 @@
         const list = category === "ongoing" ? cmsData.ongoing : cmsData.completed;
         list.splice(index, 1);
         renderProjectsList();
-        await persistAllChanges();
+        await persistAllChanges(projectsStatusMsg);
       });
 
       actions.appendChild(editBtn);
@@ -666,7 +720,7 @@
 
     projectEditorForm.classList.add("hidden");
     renderProjectsList();
-    await persistAllChanges(cfgSavedMsg);
+    await persistAllChanges(projectsStatusMsg);
   });
 
   // TAB 3: Exportar / Publicar no GitHub / Restaurar
@@ -790,7 +844,7 @@
   });
 
   // Inicializa se já estiver logado na sessão
-  if (getAccessToken()) {
+  if (sessionStorage.getItem(DEV_TOKEN_KEY)) {
     setLoggedIn(true);
   }
 })();
