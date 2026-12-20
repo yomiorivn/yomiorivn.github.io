@@ -262,6 +262,9 @@
   const projStageRevisao = document.getElementById("projStageRevisao");
   const projCover = document.getElementById("projCover");
   const projBanner = document.getElementById("projBanner");
+  const projBannerPosition = document.getElementById("projBannerPosition");
+  const openBannerFocusBtn = document.getElementById("openBannerFocusBtn");
+  const bannerFocusPreviewText = document.getElementById("bannerFocusPreviewText");
   const projDeveloper = document.getElementById("projDeveloper");
   const projDuration = document.getElementById("projDuration");
   const projOriginalRelease = document.getElementById("projOriginalRelease");
@@ -418,6 +421,10 @@
     projStageRevisao.value = p.stages && p.stages.revisao !== undefined ? p.stages.revisao : "";
     projCover.value = p.cover || "";
     projBanner.value = p.banner || "";
+    projBannerPosition.value = p.bannerPosition || "50% 50%";
+    if (bannerFocusPreviewText) {
+      bannerFocusPreviewText.textContent = `Posição: ${projBannerPosition.value}`;
+    }
     projDeveloper.value = p.developer || "";
     projDuration.value = p.duration || "";
     projOriginalRelease.value = p.originalRelease || "";
@@ -443,6 +450,129 @@
   cancelEditBtn.addEventListener("click", () => projectEditorForm.classList.add("hidden"));
   addCharBtn.addEventListener("click", () => addCharacterEditorRow());
   addDownloadBtn.addEventListener("click", () => addDownloadEditorRow());
+
+  if (openBannerFocusBtn) {
+    openBannerFocusBtn.addEventListener("click", () => {
+      const imgUrl = (projBanner.value || "").trim() || (cmsData.config && cmsData.config.defaultBanner) || "";
+      if (!imgUrl) {
+        alert("Informe a URL do banner primeiro.");
+        return;
+      }
+
+      const [initX = "50%", initY = "50%"] = (projBannerPosition.value || "50% 50%").split(/\s+/);
+      let posX = parseFloat(initX) || 50;
+      let posY = parseFloat(initY) || 50;
+
+      const overlay = document.createElement("div");
+      overlay.className = "lightbox-overlay";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+
+      const modal = document.createElement("div");
+      modal.className = "banner-focus-modal";
+      modal.innerHTML = `
+        <div class="panel-editor-header">
+          <strong>Selecionar área visível do banner</strong>
+          <button type="button" class="comment-cancel-btn" id="closeFocusModalBtn">Fechar</button>
+        </div>
+        <p class="comments-rules-note" style="margin-bottom: 10px;">
+          Clique ou arraste sobre a imagem abaixo (ou use os controles) para escolher qual parte aparece no topo.
+        </p>
+        <div class="banner-focus-preview-frame" id="focusPreviewFrame">
+          <img src="${escapeAttr(imgUrl)}" alt="Prévia do banner" referrerpolicy="no-referrer" id="focusPreviewImg" />
+          <span class="banner-focus-crosshair" id="focusCrosshair"></span>
+        </div>
+        <div class="panel-grid-2" style="margin-top: 12px;">
+          <label class="panel-label">
+            Horizontal (<span id="focusXVal">${Math.round(posX)}%</span>)
+            <input type="range" id="focusRangeX" min="0" max="100" value="${Math.round(posX)}" />
+          </label>
+          <label class="panel-label">
+            Vertical (<span id="focusYVal">${Math.round(posY)}%</span>)
+            <input type="range" id="focusRangeY" min="0" max="100" value="${Math.round(posY)}" />
+          </label>
+        </div>
+        <div class="panel-actions-row" style="margin-top: 14px; justify-content: flex-end;">
+          <button type="button" class="comment-cancel-btn" id="focusResetBtn">Centralizar (50% 50%)</button>
+          <button type="button" class="comment-submit-btn" id="focusApplyBtn">Aplicar posição</button>
+        </div>
+      `;
+
+      overlay.appendChild(modal);
+      document.body.appendChild(overlay);
+
+      const frame = modal.querySelector("#focusPreviewFrame");
+      const previewImg = modal.querySelector("#focusPreviewImg");
+      const crosshair = modal.querySelector("#focusCrosshair");
+      const rangeX = modal.querySelector("#focusRangeX");
+      const rangeY = modal.querySelector("#focusRangeY");
+      const xVal = modal.querySelector("#focusXVal");
+      const yVal = modal.querySelector("#focusYVal");
+
+      function syncFocusUI() {
+        posX = Math.max(0, Math.min(100, Math.round(posX)));
+        posY = Math.max(0, Math.min(100, Math.round(posY)));
+        previewImg.style.objectPosition = `${posX}% ${posY}%`;
+        crosshair.style.left = `${posX}%`;
+        crosshair.style.top = `${posY}%`;
+        rangeX.value = String(posX);
+        rangeY.value = String(posY);
+        xVal.textContent = `${posX}%`;
+        yVal.textContent = `${posY}%`;
+      }
+
+      function updateFromPointer(clientX, clientY) {
+        const rect = frame.getBoundingClientRect();
+        posX = ((clientX - rect.left) / rect.width) * 100;
+        posY = ((clientY - rect.top) / rect.height) * 100;
+        syncFocusUI();
+      }
+
+      let dragging = false;
+      frame.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        frame.setPointerCapture(e.pointerId);
+        updateFromPointer(e.clientX, e.clientY);
+      });
+      frame.addEventListener("pointermove", (e) => {
+        if (dragging) updateFromPointer(e.clientX, e.clientY);
+      });
+      frame.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+
+      rangeX.addEventListener("input", () => {
+        posX = Number(rangeX.value);
+        syncFocusUI();
+      });
+      rangeY.addEventListener("input", () => {
+        posY = Number(rangeY.value);
+        syncFocusUI();
+      });
+
+      modal.querySelector("#focusResetBtn").addEventListener("click", () => {
+        posX = 50;
+        posY = 50;
+        syncFocusUI();
+      });
+
+      modal.querySelector("#focusApplyBtn").addEventListener("click", () => {
+        const finalPos = `${posX}% ${posY}%`;
+        projBannerPosition.value = finalPos;
+        if (bannerFocusPreviewText) {
+          bannerFocusPreviewText.textContent = `Posição: ${finalPos}`;
+        }
+        overlay.remove();
+      });
+
+      modal.querySelector("#closeFocusModalBtn").addEventListener("click", () => overlay.remove());
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) overlay.remove();
+      });
+
+      syncFocusUI();
+    });
+  }
 
   function cleanVndbText(raw) {
     if (!raw) return "";
@@ -641,6 +771,9 @@
     if (projSlug.value.trim()) projectObj.slug = projSlug.value.trim();
     if (projProgressApi.value.trim()) projectObj.progressApi = projProgressApi.value.trim();
     if (projBanner.value.trim()) projectObj.banner = projBanner.value.trim();
+    if (projBannerPosition && projBannerPosition.value.trim() && projBannerPosition.value.trim() !== "50% 50%") {
+      projectObj.bannerPosition = projBannerPosition.value.trim();
+    }
     if (projDeveloper.value.trim()) projectObj.developer = projDeveloper.value.trim();
     if (projDuration.value.trim()) projectObj.duration = projDuration.value.trim();
     if (projOriginalRelease.value.trim()) {

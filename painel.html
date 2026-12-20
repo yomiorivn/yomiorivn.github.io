@@ -203,7 +203,12 @@
             </label>
             <label class="panel-label">
               URL do Banner Próprio (opcional)
-              <input type="url" id="projBanner" class="comment-input" placeholder="Vazio = usa capa da Home" />
+              <div class="panel-actions-row">
+                <input type="url" id="projBanner" class="comment-input" style="flex: 1;" placeholder="Vazio = usa capa da Home" />
+                <button type="button" id="openBannerFocusBtn" class="comment-cancel-btn">Ajustar foco</button>
+              </div>
+              <input type="hidden" id="projBannerPosition" value="50% 50%" />
+              <small id="bannerFocusPreviewText" class="comment-char-count">Posição: 50% 50%</small>
             </label>
           </div>
 
@@ -320,8 +325,8 @@
     </div>
   </footer>
 
-  <script src="data.js?v=13"></script>
-  <script src="site-store.js?v=13"></script>
-  <script src="painel.js?v=13"></script>
+  <script src="data.js?v=14"></script>
+  <script src="site-store.js?v=14"></script>
+  <script src="painel.js?v=14"></script>
 </body>
 </html>

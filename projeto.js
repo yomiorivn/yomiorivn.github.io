@@ -90,6 +90,7 @@ function renderProjectDetail(data) {
       (data.config && data.config.defaultBanner) ||
       (typeof DEFAULT_BANNER !== "undefined" ? DEFAULT_BANNER : bannerImg.src);
     bannerImg.src = project.banner || fallbackBanner;
+    bannerImg.style.objectPosition = project.bannerPosition || "center";
     bannerImg.alt = `Capa de ${project.title}`;
   }
   if (bannerTitle) {
