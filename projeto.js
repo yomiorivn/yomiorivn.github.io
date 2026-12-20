@@ -57,6 +57,7 @@ const detailContainer = document.getElementById("projectDetail");
 const bannerImg = document.getElementById("projectBannerImg");
 const bannerTitle = document.getElementById("projectBannerTitle");
 const bannerSubtitle = document.getElementById("projectBannerSubtitle");
+const backLink = document.querySelector(".back-link");
 
 function renderProjectDetail(data) {
   if (window.VNSiteStore) {
@@ -75,12 +76,26 @@ function renderProjectDetail(data) {
   detailContainer.innerHTML = "";
 
   if (!project) {
+    if (backLink) {
+      backLink.href = "index.html#home";
+      backLink.textContent = "← Voltar para a Home";
+    }
     detailContainer.innerHTML = `
       <div class="about-card">
         <p>Projeto não encontrado. Volte para a página inicial para escolher outro título.</p>
       </div>
     `;
     return;
+  }
+
+  if (backLink) {
+    if (project.category === "Projeto em andamento") {
+      backLink.href = "index.html#em-andamento";
+      backLink.textContent = "← Voltar para projetos em andamento";
+    } else {
+      backLink.href = "index.html#home";
+      backLink.textContent = "← Voltar para traduções concluídas";
+    }
   }
 
   document.title = `${project.title} - YomioriVN`;
