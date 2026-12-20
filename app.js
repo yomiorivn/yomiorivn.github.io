@@ -63,19 +63,22 @@ function createProjectCard(project, index, isOngoing = false) {
         : "100% traduzido")
     : project.progress;
 
+  let statusBadgeEl = null;
+  let overlayEl = null;
+
   if (effectiveProgress) {
     const percentMatch = effectiveProgress.match(/\d+%/);
     if (percentMatch) {
-      const badge = document.createElement("span");
-      badge.className = "status-badge";
-      badge.textContent = percentMatch[0];
-      coverWrapper.appendChild(badge);
+      statusBadgeEl = document.createElement("span");
+      statusBadgeEl.className = "status-badge";
+      statusBadgeEl.textContent = percentMatch[0];
+      coverWrapper.appendChild(statusBadgeEl);
     }
 
-    const overlay = document.createElement("div");
-    overlay.className = "project-overlay";
-    overlay.textContent = `Progresso: ${effectiveProgress}`;
-    coverWrapper.appendChild(overlay);
+    overlayEl = document.createElement("div");
+    overlayEl.className = "project-overlay";
+    overlayEl.textContent = `Progresso: ${effectiveProgress}`;
+    coverWrapper.appendChild(overlayEl);
   }
 
   coverLink.appendChild(coverWrapper);
@@ -106,11 +109,20 @@ function createProjectCard(project, index, isOngoing = false) {
     card.appendChild(stagesBox);
 
     if (project.progressApi) {
-      fetch(project.progressApi)
+      fetch(project.progressApi, { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (data && data.etapas) {
             stagesBox.innerHTML = buildStagesHtml(data.etapas);
+            const t = Number(data.etapas.textos ?? 0);
+            const g = Number(data.etapas.graficos ?? 0);
+            const r = Number(data.etapas.revisao ?? 0);
+            if (overlayEl) {
+              overlayEl.textContent = `Progresso: Textos ${t}% | Gráficos ${g}% | Revisão ${r}%`;
+            }
+            if (statusBadgeEl && data.progresso_geral !== undefined) {
+              statusBadgeEl.textContent = `${data.progresso_geral}%`;
+            }
           }
         })
         .catch(() => {

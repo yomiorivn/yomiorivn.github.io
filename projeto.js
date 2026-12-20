@@ -133,11 +133,12 @@ function renderProjectDetail(data) {
         : "100% traduzido")
     : project.progress;
 
+  let progPillEl = null;
   if (effectiveProgress) {
-    const progPill = document.createElement("span");
-    progPill.className = "detail-pill";
-    progPill.textContent = `Progresso: ${effectiveProgress}`;
-    meta.appendChild(progPill);
+    progPillEl = document.createElement("span");
+    progPillEl.className = "detail-pill";
+    progPillEl.textContent = `Progresso: ${effectiveProgress}`;
+    meta.appendChild(progPillEl);
   }
 
   if (project.developer) {
@@ -336,11 +337,17 @@ function renderProjectDetail(data) {
     transSection.appendChild(stagesBox);
 
     if (project.progressApi) {
-      fetch(project.progressApi)
+      fetch(project.progressApi, { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (data && data.etapas) {
             renderStages(data.etapas);
+            if (progPillEl) {
+              const t = Number(data.etapas.textos ?? 0);
+              const g = Number(data.etapas.graficos ?? 0);
+              const r = Number(data.etapas.revisao ?? 0);
+              progPillEl.textContent = `Progresso: Textos ${t}% | Gráficos ${g}% | Revisão ${r}%`;
+            }
           }
         })
         .catch(() => {});
